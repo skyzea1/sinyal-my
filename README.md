@@ -101,7 +101,7 @@ npm run build:test     # root-path build used by Playwright
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| [`ci.yml`](.github/workflows/ci.yml) | Every pull request, push to `main`, manual | **Quality & unit tests:** `npm ci`, lint, typecheck, data validation, 26 unit tests, non-blocking source-health snapshot. **Playwright E2E & accessibility:** Chromium install, root-path build, 17 browser tests including axe checks. **Production build:** base-path build, export assertions, uploads `site-dist` artifact. |
+| [`ci.yml`](.github/workflows/ci.yml) | Every pull request, push to `main`, manual | **Quality & unit tests:** `npm ci`, lint, typecheck, data validation, 26 unit tests, non-blocking source-health snapshot. **Playwright E2E & accessibility:** Chromium install, root-path build, 18 browser tests including hydration-error and axe checks. **Production build:** base-path build, export assertions, uploads `site-dist` artifact. |
 | [`deploy.yml`](.github/workflows/deploy.yml) | CI completed successfully on `main`, manual dispatch | Downloads the CI `site-dist` artifact (or builds on manual dispatch), configures Pages, uploads the Pages artifact and deploys to the `github-pages` environment. |
 | [`live-smoke.yml`](.github/workflows/live-smoke.yml) | After a successful Pages deployment, weekly schedule, manual | Waits for the Pages CDN, then runs Chromium against the live URL: home/assets, mobile menu, fibre filter, add-to-compare, comparison persistence, sitemap, robots, favicon and OG image. |
 | [`source-health.yml`](.github/workflows/source-health.yml) | Monthly schedule and manual | Visits every official source URL in the catalog, distinguishes reachable / blocked-by-site / needs-review, uploads JSON + Markdown reports and opens or comments on a `source-health` issue. Reachability is not price verification. |
@@ -136,7 +136,7 @@ npm run build:test     # root-path build used by Playwright
 │   └── lib/                # Types, catalog queries, filtering, compare, format, validation, guides
 ├── tests/
 │   ├── unit/               # Vitest — 26 tests
-│   ├── e2e/                # Playwright — 17 tests (desktop, mobile, accessibility)
+│   ├── e2e/                # Playwright — 18 tests (desktop, mobile, accessibility)
 │   └── live/               # Live GitHub Pages smoke tests
 ├── package.json / package-lock.json
 └── next.config.ts          # output: export, basePath /sinyal-my, trailingSlash
@@ -155,7 +155,7 @@ npm run build:test     # root-path build used by Playwright
 - **Cloud build:** Next.js static export generated **185 static pages** in the Codespace (home, explorer, compare, 146 plan detail pages, 21 provider profiles, 5 guides, 5 static info pages, metadata routes).
 - **Data validation:** 146 plans, 21 providers, 3 networks, 42 distinct plan source pages, 5 guides, 4 editors’ picks; zero errors; five intentional warnings (two fibre contract terms needing confirmation, three profile-only providers).
 - **Unit tests:** 26 passed.
-- **Playwright E2E:** 17 passed, 0 failed in the Codespace — home/discovery, search, filters/URL state, comparison workflow, plan detail, guides, provider directory, mobile layout, overflow checks and axe accessibility checks on home, explorer, compare, guide and provider pages.
+- **Playwright E2E:** 18 passed, 0 failed in the Codespace — home/discovery, search, filters/URL state, comparison workflow, plan detail, guides, provider directory, mobile layout, overflow checks and axe accessibility checks on home, explorer, compare, guide and provider pages.
 - **Visual review:** desktop home, fibre explorer, three-plan comparison, provider profile, guide, full home and mobile screenshots captured from the built export and inspected.
 - **Cloud CI/CD:** see the badge links above and the [Actions runs](https://github.com/skyzea1/sinyal-my/actions). The live smoke workflow verifies the deployed GitHub Pages URL after each successful deployment.
 
