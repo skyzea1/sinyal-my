@@ -108,7 +108,7 @@ export const CATEGORY_META: Record<Category, CategoryMeta> = {
     plural: "Prepaid plans",
     eyebrow: "Pay as you go",
     description: "No monthly bill. Top up, stay in control, and switch when you need to.",
-    color: "#F0642D",
+    color: "#B84317",
     softColor: "#FFF0E7",
   },
   postpaid: {
@@ -116,7 +116,7 @@ export const CATEGORY_META: Record<Category, CategoryMeta> = {
     plural: "Postpaid plans",
     eyebrow: "Bill with extras",
     description: "More data, roaming and device perks in exchange for a monthly commitment.",
-    color: "#4867E8",
+    color: "#314FC4",
     softColor: "#EDF0FF",
   },
   home5g: {
@@ -124,7 +124,7 @@ export const CATEGORY_META: Record<Category, CategoryMeta> = {
     plural: "5G home broadband",
     eyebrow: "Wireless home internet",
     description: "A 5G router or SIM for home internet — quick to set up where fibre is not available.",
-    color: "#7A4CE0",
+    color: "#5B32B5",
     softColor: "#F2ECFF",
   },
   fibre: {
@@ -132,7 +132,7 @@ export const CATEGORY_META: Record<Category, CategoryMeta> = {
     plural: "Fibre broadband",
     eyebrow: "Wired home internet",
     description: "Fast, stable and built for streaming, gaming and working from home.",
-    color: "#0D9476",
+    color: "#086B57",
     softColor: "#E6F7F1",
   },
 };

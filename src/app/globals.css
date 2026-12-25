@@ -481,6 +481,7 @@ a.network-brand:hover { background: rgba(255, 255, 255, 0.16); }
 .cta-band::after { content: ""; position: absolute; width: 180px; height: 180px; border-radius: 50%; border: 28px solid rgba(11, 27, 42, 0.04); left: 40%; bottom: -120px; }
 .cta-copy { position: relative; z-index: 1; max-width: 700px; }
 .cta-copy h2 { font-size: clamp(2rem, 3.8vw, 3.35rem); letter-spacing: -0.048em; }
+.cta-band .eyebrow { color: #334a16; }
 .cta-copy p { margin-top: 12px; color: #314919; font-size: 0.98rem; max-width: 520px; font-weight: 500; }
 .cta-actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; flex: none; }
 
