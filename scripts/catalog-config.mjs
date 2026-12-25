@@ -63,7 +63,7 @@ export const NETWORKS = [
 
 export const PROVIDERS = [
   {
-    id: "umobile", name: "U Mobile", logoText: "U", color: "#FF6A2D", softColor: "#FFF0E7", kind: "mno", typeLabel: "Host telco · ULTRA5G".replace("ULTRA5G", "ULTRA5G"),
+    id: "umobile", name: "U Mobile", logoText: "U", color: "#FF6A2D", softColor: "#FFF0E7", kind: "mno", typeLabel: "Host telco",
     networkIds: ["umobile-ultra5g", "fibre"], officialUrl: "https://www.u.com.my/",
     tagline: "The host of ULTRA5G — prepaid, postpaid, 5G home broadband and U Home Fibre in one place.",
     description: "U Mobile runs its own ULTRA5G network and sells direct prepaid and postpaid plans, ULTRA Home 5G broadband and U Home Fibre. Its mobile network also carries Unifi Mobile, Eastel and VIBE Mobile as wholesale or MVNO partners. In this edition, U Mobile is the host network on the U side of Malaysia’s 5G map.",
@@ -81,7 +81,7 @@ export const PROVIDERS = [
     sources: [{ label: "Unifi official site", url: "https://unifi.com.my/" }, { label: "Unifi Home Fibre", url: "https://unifi.com.my/fibre-broadband" }],
   },
   {
-    id: "celcomdigi", name: "CelcomDigi", logoText: "CD", color: "#1769E0", softColor: "#EAF1FF", kind: "mno", typeLabel: "Host telco · DNB 5G",
+    id: "celcomdigi", name: "CelcomDigi", logoText: "CD", color: "#1769E0", softColor: "#EAF1FF", kind: "mno", typeLabel: "Host telco",
     networkIds: ["dnb-5g", "fibre"], officialUrl: "https://www.celcomdigi.com/",
     tagline: "A DNB 5G host telco with tiered prepaid passes, postpaid plans from RM50 promo, 5G Home WiFi and fibre.",
     description: "CelcomDigi is one of the main host telcos on the DNB 5G network. Its consumer line-up spans prepaid 5G passes, postpaid plans with large data buckets, dedicated 5G Home WiFi and fixed fibre. It also hosts MVNOs including Tune Talk, ONEXOX, redONE, TONE WOW, Halo Telco, HelloSIM, Mcalls, speakOUT and LIFE Telco.",
@@ -90,7 +90,7 @@ export const PROVIDERS = [
     sources: [{ label: "CelcomDigi official site", url: "https://www.celcomdigi.com/" }, { label: "Prepaid plans", url: "https://www.celcomdigi.com/prepaid" }, { label: "Postpaid plans", url: "https://www.celcomdigi.com/postpaid" }, { label: "Home Fibre", url: "https://www.celcomdigi.com/fibre/home-fibre" }],
   },
   {
-    id: "maxis", name: "Maxis", logoText: "M", color: "#00A67E", softColor: "#E5F8F1", kind: "mno", typeLabel: "Host telco · DNB 5G",
+    id: "maxis", name: "Maxis", logoText: "M", color: "#00A67E", softColor: "#E5F8F1", kind: "mno", typeLabel: "Host telco",
     networkIds: ["dnb-5g", "fibre"], officialUrl: "https://www.maxis.com.my/",
     tagline: "A DNB 5G host telco offering premium postpaid, 5G Home WiFi and Maxis Home Fibre, with Hotlink as its budget brand.",
     description: "Maxis is one of Malaysia’s largest telcos and a DNB 5G host. Its main-brand consumer line-up in this catalog covers postpaid plans from RM89 standard, 5G Home WiFi and Maxis Home Fibre. Prepaid is sold mainly under Hotlink, which shares the Maxis network.",
@@ -99,7 +99,7 @@ export const PROVIDERS = [
     sources: [{ label: "Maxis official site", url: "https://www.maxis.com.my/" }, { label: "Maxis Home Fibre", url: "https://www.maxis.com.my/en/broadband/maxis-fibre/" }],
   },
   {
-    id: "yes", name: "Yes 5G", logoText: "Y", color: "#7C3AED", softColor: "#F1EBFF", kind: "mno", typeLabel: "DNB 5G host telco",
+    id: "yes", name: "Yes 5G", logoText: "Y", color: "#7C3AED", softColor: "#F1EBFF", kind: "mno", typeLabel: "Host telco",
     networkIds: ["dnb-5g"], officialUrl: "https://www.yes.my/",
     tagline: "YTL Communications’ digital telco, built around 5G Advanced with flexible prepaid, postpaid and 5G home broadband.",
     description: "Yes 5G is YTL Communications’ digital telco and a DNB 5G host. Its plans are known for uncapped 5G Advanced data on higher tiers, clearly separated contract and no-contract prices, and SIM-only or router-bundled 5G home broadband. There is no consumer fibre line-up in this catalog.",
@@ -153,7 +153,7 @@ export const PROVIDERS = [
     sources: [{ label: "ViewQwest Malaysia", url: "https://viewqwest.com/my/" }, { label: "Residential broadband", url: "https://viewqwest.com/my/residential/broadband/" }],
   },
   {
-    id: "eastel", name: "Eastel", logoText: "E", color: "#0057B8", softColor: "#E8F1FF", kind: "mvno", typeLabel: "MVNO · U Mobile ULTRA5G",
+    id: "eastel", name: "Eastel", logoText: "E", color: "#0057B8", softColor: "#E8F1FF", kind: "mvno", typeLabel: "MVNO · U Mobile network",
     networkIds: ["umobile-ultra5g"], officialUrl: "https://eastel.com.my/",
     tagline: "A U Mobile-powered MVNO offering high-quota EZ prepaid plans, with router use explicitly allowed.",
     description: "Eastel is an MVNO on U Mobile’s network, operated by Anchor Communications. Its EZ prepaid line-up is aimed at heavy data users, with large quotas, hotspot allowances, data rollover and roaming. Eastel is also known for permitting router use on its standard mobile plans.",
@@ -162,7 +162,7 @@ export const PROVIDERS = [
     sources: [{ label: "Eastel official site", url: "https://eastel.com.my/" }, { label: "Eastel mobile plans", url: "https://eastel.com.my/mobile-plan/" }],
   },
   {
-    id: "vibe", name: "VIBE Mobile", logoText: "V", color: "#7C3AED", softColor: "#F1EBFF", kind: "mvno", typeLabel: "MVNO · U Mobile ULTRA5G",
+    id: "vibe", name: "VIBE Mobile", logoText: "V", color: "#7C3AED", softColor: "#F1EBFF", kind: "mvno", typeLabel: "MVNO · U Mobile network",
     networkIds: ["umobile-ultra5g"], officialUrl: "https://www.vibemobile.com.my/",
     tagline: "A newer U Mobile-powered MVNO with Vibe prepaid plans, data rollover and generous hotspot allowances.",
     description: "VIBE Mobile is a prepaid MVNO on U Mobile’s network, operated by Elite Links. Its Vibe prepaid line-up combines mobile data with a hybrid allowance, hotspot and rollover, and adds roaming to selected countries on higher tiers.",

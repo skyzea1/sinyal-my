@@ -95,7 +95,7 @@
       "color": "#FF6A2D",
       "softColor": "#FFF0E7",
       "kind": "mno",
-      "typeLabel": "Host telco · ULTRA5G",
+      "typeLabel": "Host telco",
       "networkIds": [
         "umobile-ultra5g",
         "fibre"
@@ -159,7 +159,7 @@
       "color": "#1769E0",
       "softColor": "#EAF1FF",
       "kind": "mno",
-      "typeLabel": "Host telco · DNB 5G",
+      "typeLabel": "Host telco",
       "networkIds": [
         "dnb-5g",
         "fibre"
@@ -200,7 +200,7 @@
       "color": "#00A67E",
       "softColor": "#E5F8F1",
       "kind": "mno",
-      "typeLabel": "Host telco · DNB 5G",
+      "typeLabel": "Host telco",
       "networkIds": [
         "dnb-5g",
         "fibre"
@@ -232,7 +232,7 @@
       "color": "#7C3AED",
       "softColor": "#F1EBFF",
       "kind": "mno",
-      "typeLabel": "DNB 5G host telco",
+      "typeLabel": "Host telco",
       "networkIds": [
         "dnb-5g"
       ],
@@ -418,7 +418,7 @@
       "color": "#0057B8",
       "softColor": "#E8F1FF",
       "kind": "mvno",
-      "typeLabel": "MVNO · U Mobile ULTRA5G",
+      "typeLabel": "MVNO · U Mobile network",
       "networkIds": [
         "umobile-ultra5g"
       ],
@@ -449,7 +449,7 @@
       "color": "#7C3AED",
       "softColor": "#F1EBFF",
       "kind": "mvno",
-      "typeLabel": "MVNO · U Mobile ULTRA5G",
+      "typeLabel": "MVNO · U Mobile network",
       "networkIds": [
         "umobile-ultra5g"
       ],

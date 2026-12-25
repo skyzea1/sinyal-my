@@ -51,6 +51,7 @@ try {
   await page.waitForTimeout(250);
   await shot("compare-desktop.png");
 
+  await page.evaluate(() => window.localStorage.clear());
   await page.goto(`${baseURL}/providers/umobile/`, { waitUntil: "networkidle" });
   await page.locator(".profile-hero").waitFor();
   await shot("provider-desktop.png");
@@ -68,7 +69,8 @@ try {
   await mobilePage.goto(`${baseURL}/`, { waitUntil: "networkidle" });
   await mobilePage.waitForTimeout(300);
   await mobilePage.screenshot({ path: path.join(outDir, "home-mobile.png"), type: "png" });
-  console.log("captured docs/screenshots/home-mobile.png");
+  await mobilePage.screenshot({ path: path.join(outDir, "home-mobile-full.png"), type: "png", fullPage: true });
+  console.log("captured docs/screenshots/home-mobile.png and home-mobile-full.png");
   await mobilePage.goto(`${baseURL}/plans/?category=prepaid`, { waitUntil: "networkidle" });
   await mobilePage.locator(".plan-card").first().waitFor();
   await mobilePage.screenshot({ path: path.join(outDir, "plans-mobile.png"), type: "png" });

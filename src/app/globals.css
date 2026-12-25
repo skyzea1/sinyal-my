@@ -307,7 +307,7 @@ img, svg { display: block; }
 .phone-plan-price span { font-size: 0.67rem; color: #71808b; font-weight: 600; }
 .phone-specs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 13px; }
 .phone-spec { background: var(--paper); border-radius: 11px; padding: 8px 7px; }
-.phone-spec b { display: block; font-size: 0.78rem; font-weight: 780; letter-spacing: -0.02em; color: var(--ink); line-height: 1.2; }
+.phone-spec b { display: block; font-size: 0.76rem; font-weight: 780; letter-spacing: -0.02em; color: var(--ink); line-height: 1.2; white-space: nowrap; }
 .phone-spec span { display: block; font-size: 0.53rem; font-weight: 650; color: #71808b; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.04em; }
 .phone-plan-btn { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; background: var(--ink); color: white; border-radius: 99px; padding: 10px 12px; margin-top: 12px; font-size: 0.7rem; font-weight: 700; }
 .phone-mini-row { display: flex; align-items: center; justify-content: space-between; gap: 9px; background: #e8f2f8; border-radius: 16px; padding: 10px 12px; margin-top: 10px; }
@@ -324,9 +324,9 @@ img, svg { display: block; }
 .float-card span { display: block; font-size: 0.66rem; color: #60717d; margin-top: 2px; line-height: 1.35; }
 .float-price { top: 32px; right: max(-12px, -2vw); transform: rotate(3deg); animation: floatCard 8s ease-in-out infinite; }
 .float-price .float-card-icon { background: var(--violet-soft); color: var(--violet); }
-.float-nocontract { bottom: 48px; left: max(-18px, -3vw); transform: rotate(-3deg); animation: floatCard 8s ease-in-out 0.9s infinite; }
+.float-nocontract { bottom: -16px; left: 0; transform: rotate(-3deg); animation: floatCard 8s ease-in-out 0.9s infinite; }
 .float-nocontract .float-card-icon { background: var(--lime-soft); color: #4f6c0d; }
-.float-trust { bottom: 3px; right: 16px; border-radius: 999px; padding: 8px 13px; gap: 6px; background: var(--lime); color: var(--ink); transform: rotate(2deg); font-size: 0.7rem; font-weight: 750; box-shadow: 0 16px 30px -18px rgba(0, 0, 0, 0.6); }
+.float-trust { bottom: -6px; right: 8px; border-radius: 999px; padding: 8px 13px; gap: 6px; background: var(--lime); color: var(--ink); transform: rotate(2deg); font-size: 0.7rem; font-weight: 750; box-shadow: 0 16px 30px -18px rgba(0, 0, 0, 0.6); }
 @keyframes floatPhone { 0%, 100% { transform: rotate(3.2deg) translateY(0); } 50% { transform: rotate(2.5deg) translateY(-9px); } }
 @keyframes floatCard { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
 .hero-copy > * { animation: riseIn 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
@@ -360,8 +360,8 @@ img, svg { display: block; }
   .phone-mock { width: 260px; }
   .phone-heading { font-size: 1.18rem; }
   .float-price { right: -2px; top: 28px; }
-  .float-nocontract { left: -4px; bottom: 42px; }
-  .float-trust { right: 4px; bottom: 0; }
+  .float-nocontract { left: 2px; bottom: -12px; }
+  .float-trust { right: 2px; bottom: -16px; }
   .float-card { padding: 10px 11px; border-radius: 16px; gap: 8px; }
   .float-card-icon { width: 31px; height: 31px; border-radius: 10px; }
   .float-card strong { font-size: 0.76rem; }

@@ -44,8 +44,8 @@ export default function HomePage() {
   const homeGuides = allGuides.slice(0, 3);
   const phoneSpecs = [
     { label: "Data", value: heroPlan.dataShort ?? heroPlan.dataSummary },
-    { label: "Hotspot", value: heroPlan.hotspotShort ?? heroPlan.hotspotSummary },
-    { label: "Contract", value: heroPlan.contractMonths === 0 ? "No lock-in" : heroPlan.contractMonths ? `${heroPlan.contractMonths} months` : "Check terms" },
+    { label: "Hotspot", value: (heroPlan.hotspotShort ?? heroPlan.hotspotSummary).replace(/ hotspot$/, "") },
+    { label: "Contract", value: heroPlan.contractMonths === 0 ? "No lock" : heroPlan.contractMonths ? `${heroPlan.contractMonths} mo` : "Check" },
   ];
 
   return (
