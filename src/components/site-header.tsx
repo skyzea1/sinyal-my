@@ -68,9 +68,10 @@ export function SiteHeader() {
             ))}
           </nav>
           <div className="header-actions">
-            <Link href="/compare/" className="btn btn-ghost btn-sm header-compare" aria-label={items.length > 0 ? `Compare ${items.length} plans in your shortlist` : "Compare plans in your shortlist"}>
+            <Link href="/compare/" className="btn btn-ghost btn-sm header-compare">
               <Scale size={16} aria-hidden="true" /> Compare
-              {items.length > 0 && <span className="header-compare-count">{items.length}</span>}
+              {items.length > 0 && <span className="header-compare-count" aria-hidden="true">{items.length}</span>}
+              <span className="sr-only">{items.length > 0 ? `${items.length} plans in your shortlist` : "plans in your shortlist"}</span>
             </Link>
             <Link href="/plans/" className="btn btn-primary btn-sm">
               Find a plan <ArrowRight size={15} aria-hidden="true" />

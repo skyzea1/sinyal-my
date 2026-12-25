@@ -163,13 +163,13 @@ test.describe("comparison workflow", () => {
     await expect(page.locator(".compare-table")).toContainText(names[2]);
 
     await page.getByRole("button", { name: "Clear all" }).click();
-    await expect(page.locator(".compare-empty")).toBeVisible();
+    await expect(page.locator(".compare-empty:visible")).toBeVisible();
     await expect(page).toHaveURL(/\/compare\/$/);
   });
 
   test("empty compare page suggests plans and lets you start a comparison", async ({ page }) => {
     await page.goto("/compare/");
-    await expect(page.locator(".compare-empty")).toBeVisible();
+    await expect(page.locator(".compare-empty:visible")).toBeVisible();
     await expect(page.locator(".compare-suggestions .plan-card")).toHaveCount(3);
     await page.locator(".compare-suggestions .compare-toggle").first().click();
     await expect(page.locator(".compare-table thead th.plan-col")).toHaveCount(1);
