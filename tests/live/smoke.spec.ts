@@ -29,21 +29,21 @@ test.describe("live GitHub Pages smoke", () => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(siteUrl("plans/?category=fibre"));
-    await expect(page.locator(".category-tab.is-active")).toContainText("Fibre");
-    await expect(page.locator(".active-chip").filter({ hasText: "Fibre broadband" })).toBeVisible();
-    await expect(page.locator(".plan-card").first()).toBeVisible();
-    const categories = await page.locator(".plan-card").evaluateAll((cards) => cards.map((card) => card.getAttribute("data-category")));
+    await expect(page.locator(".category-tab.is-active:visible")).toContainText("Fibre");
+    await expect(page.locator(".active-chip:visible").filter({ hasText: "Fibre broadband" })).toBeVisible();
+    await expect(page.locator(".plan-card:visible").first()).toBeVisible();
+    const categories = await page.locator(".plan-card:visible").evaluateAll((cards) => cards.map((card) => card.getAttribute("data-category")));
     expect(categories.length).toBeGreaterThanOrEqual(12);
     expect(categories.every((category) => category === "fibre")).toBe(true);
-    const cards = page.locator(".plan-card");
+    const cards = page.locator(".plan-card:visible");
     await cards.nth(0).locator(".compare-toggle").click();
     await cards.nth(1).locator(".compare-toggle").click();
     await expect(page.locator(".compare-bar")).toContainText("2 of 3 selected");
     await page.locator(".compare-bar a.btn").click();
     await expect(page).toHaveURL(/\/compare\/\?ids=/);
-    await expect(page.locator(".compare-table thead th.plan-col")).toHaveCount(2);
+    await expect(page.locator(".compare-table thead th.plan-col:visible")).toHaveCount(2);
     await page.reload();
-    await expect(page.locator(".compare-table thead th.plan-col")).toHaveCount(2);
+    await expect(page.locator(".compare-table thead th.plan-col:visible")).toHaveCount(2);
     expect(errors).toEqual([]);
   });
 
