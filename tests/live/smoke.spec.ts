@@ -1,11 +1,14 @@
 import { expect, test } from "@playwright/test";
 
+const SITE = `${(process.env.BASE_URL ?? "https://skyzea1.github.io/sinyal-my/").replace(/\/+$/, "")}/`;
+const siteUrl = (path = "") => new URL(path.replace(/^\/+/, ""), SITE).toString();
+
 test.describe("live GitHub Pages smoke", () => {
   test("home loads with assets and is usable on a phone", async ({ page }) => {
     const failedRequests: string[] = [];
     page.on("requestfailed", (request) => failedRequests.push(`${request.method()} ${request.url()} — ${request.failure()?.errorText ?? "failed"}`));
     page.on("response", (response) => { if (response.status() >= 400) failedRequests.push(`${response.status()} ${response.url()}`); });
-    const response = await page.goto("/");
+    const response = await page.goto(siteUrl());
     expect(response?.status()).toBe(200);
     await expect(page).toHaveTitle(/Sinyal/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/Find the plan/i);
@@ -25,7 +28,7 @@ test.describe("live GitHub Pages smoke", () => {
   test("live explorer filters fibre and comparison works end to end", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto("/plans/?category=fibre");
+    await page.goto(siteUrl("plans/?category=fibre"));
     await expect(page.locator(".plan-card").first()).toBeVisible();
     const categories = await page.locator(".plan-card").evaluateAll((cards) => cards.map((card) => card.getAttribute("data-category")));
     expect(categories.length).toBeGreaterThanOrEqual(12);
@@ -42,21 +45,19 @@ test.describe("live GitHub Pages smoke", () => {
     expect(errors).toEqual([]);
   });
 
-  test("SEO files, favicon and social image are served", async ({ request, baseURL }) => {
-    const root = baseURL ?? "https://skyzea1.github.io/sinyal-my/";
-    const base = root.endsWith("/") ? root : `${root}/`;
+  test("SEO files, favicon and social image are served", async ({ request }) => {
     for (const [path, type] of [["sitemap.xml", "xml"], ["robots.txt", "text"], ["favicon.svg", "image/svg"], ["og.png", "image/png"]] as const) {
-      const response = await request.get(new URL(path, base).toString());
+      const response = await request.get(siteUrl(path));
       expect(response.status(), path).toBe(200);
       expect(response.headers()["content-type"] ?? "", path).toContain(type === "xml" ? "xml" : type.split("/")[0]);
     }
-    const sitemap = await request.get(new URL("sitemap.xml", base).toString());
+    const sitemap = await request.get(siteUrl("sitemap.xml"));
     const body = await sitemap.text();
     expect(body).toContain("<urlset");
     expect(body).toContain("/plans/");
     expect(body).toContain("/providers/");
     expect(body).toContain("/guides/");
-    const robots = await request.get(new URL("robots.txt", base).toString());
+    const robots = await request.get(siteUrl("robots.txt"));
     const robotsBody = await robots.text();
     expect(robotsBody).toContain("Sitemap:");
   });
