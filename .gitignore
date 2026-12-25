@@ -2,6 +2,7 @@ node_modules/
 out/
 .next/
 playwright-report/
+playwright-report-live/
 test-results/
 blob-report/
 *.tsbuildinfo
@@ -9,5 +10,7 @@ blob-report/
 .DS_Store
 Thumbs.db
 coverage/
-screenshots/
+/screenshots/
 *.log
+source-health.md
+source-health.json

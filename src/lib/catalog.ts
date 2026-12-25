@@ -1,0 +1,202 @@
+import rawCatalog from "@/data/catalog.json";
+import {
+  CATEGORIES,
+  CATEGORY_META,
+  FEATURE_FILTERS,
+  SORT_OPTIONS,
+  type Catalog,
+  type Category,
+  type ContractFilter,
+  type FeatureKey,
+  type Network,
+  type Plan,
+  type Provider,
+  type SortKey,
+} from "./types";
+
+export const catalog = rawCatalog as unknown as Catalog;
+
+const planById = new Map(catalog.plans.map((plan) => [plan.id, plan]));
+const providerById = new Map(catalog.providers.map((provider) => [provider.id, provider]));
+const networkById = new Map(catalog.networks.map((network) => [network.id, network]));
+
+export function getAllPlans(): Plan[] {
+  return catalog.plans;
+}
+
+export function getPlanById(id: string): Plan | undefined {
+  return planById.get(id);
+}
+
+export function getProvider(id: string): Provider | undefined {
+  return providerById.get(id);
+}
+
+export function getNetwork(id: string): Network | undefined {
+  return networkById.get(id);
+}
+
+export function effectivePrice(plan: Plan): number {
+  return plan.promoPrice ?? plan.price;
+}
+
+export function hasPromo(plan: Plan): boolean {
+  return typeof plan.promoPrice === "number" && plan.promoPrice < plan.price;
+}
+
+export function getPlansByProvider(providerId: string): Plan[] {
+  return catalog.plans.filter((plan) => plan.providerId === providerId);
+}
+
+export function getPlansByCategory(category: Category): Plan[] {
+  return catalog.plans.filter((plan) => plan.category === category);
+}
+
+export function getProvidersByNetwork(networkId: string): Provider[] {
+  return catalog.providers.filter((provider) => provider.networkIds.includes(networkId));
+}
+
+export function getCategoryCounts(): Record<Category, number> {
+  return Object.fromEntries(CATEGORIES.map((category) => [category, getPlansByCategory(category).length])) as Record<Category, number>;
+}
+
+export function getMinPriceByCategory(category: Category): number | null {
+  const prices = getPlansByCategory(category).map(effectivePrice);
+  return prices.length ? Math.min(...prices) : null;
+}
+
+export function getProviderFromPrice(providerId: string): number | null {
+  const prices = getPlansByProvider(providerId).map(effectivePrice);
+  return prices.length ? Math.min(...prices) : null;
+}
+
+export function getCatalogStats() {
+  const sourceUrls = new Set(catalog.plans.map((plan) => plan.sourceUrl));
+  for (const provider of catalog.providers) {
+    sourceUrls.add(provider.officialUrl);
+    for (const source of provider.sources) sourceUrls.add(source.url);
+  }
+  return {
+    plans: catalog.plans.length,
+    providers: catalog.providers.length,
+    mobileProviders: catalog.providers.filter((provider) => provider.kind !== "fibre" && catalog.plans.some((plan) => plan.providerId === provider.id && plan.category !== "fibre")).length,
+    fibreProviders: new Set(catalog.plans.filter((plan) => plan.category === "fibre").map((plan) => plan.providerId)).size,
+    categories: CATEGORIES.length,
+    sources: sourceUrls.size,
+  };
+}
+
+export function parseCategory(value: string | null | undefined): Category | "all" {
+  if (value && (CATEGORIES as readonly string[]).includes(value)) return value as Category;
+  return "all";
+}
+
+export function parseContract(value: string | null | undefined): ContractFilter {
+  if (value === "no-contract" || value === "contract") return value;
+  return "any";
+}
+
+export function parseSort(value: string | null | undefined): SortKey {
+  if (value && SORT_OPTIONS.some((option) => option.key === value)) return value as SortKey;
+  return "recommended";
+}
+
+export function parseFeatures(value: string | null | undefined): FeatureKey[] {
+  if (!value) return [];
+  const valid = new Set(FEATURE_FILTERS.map((feature) => feature.key));
+  return [...new Set(value.split(",").map((item) => item.trim()).filter((item): item is FeatureKey => valid.has(item as FeatureKey)))];
+}
+
+export interface PlanFilters {
+  q?: string;
+  category?: Category | "all";
+  providers?: string[];
+  maxPrice?: number | null;
+  contract?: ContractFilter;
+  features?: FeatureKey[];
+  sort?: SortKey;
+  recommendedOrder?: string[];
+}
+
+export function getDataScore(plan: Plan): number {
+  if (plan.dataUnlimited) return Number.POSITIVE_INFINITY;
+  if (typeof plan.dataGb === "number") return plan.dataGb;
+  if (plan.category === "fibre") return plan.downloadMbps ?? 0;
+  return 0;
+}
+
+function matchesFeature(plan: Plan, feature: FeatureKey): boolean {
+  switch (feature) {
+    case "unlimited": return plan.dataUnlimited;
+    case "5g": return plan.is5g;
+    case "hotspot": return plan.hotspotIncluded;
+    case "roaming": return plan.roamingIncluded;
+    case "calls": return plan.callsIncluded;
+  }
+}
+
+export function filterAndSortPlans(plans: Plan[], filters: PlanFilters = {}): Plan[] {
+  const {
+    q = "",
+    category = "all",
+    providers = [],
+    maxPrice = null,
+    contract = "any",
+    features = [],
+    sort = "recommended",
+    recommendedOrder = [],
+  } = filters;
+
+  const tokens = q.toLowerCase().split(/\s+/).map((token) => token.trim()).filter(Boolean);
+  const providerSet = new Set(providers);
+  const featureList = features.filter((feature) => FEATURE_FILTERS.some((item) => item.key === feature));
+
+  const filtered = plans.filter((plan) => {
+    if (category !== "all" && plan.category !== category) return false;
+    if (providerSet.size > 0 && !providerSet.has(plan.providerId)) return false;
+    if (typeof maxPrice === "number" && effectivePrice(plan) > maxPrice) return false;
+    if (contract === "no-contract" && plan.contractMonths !== 0) return false;
+    if (contract === "contract" && !(typeof plan.contractMonths === "number" && plan.contractMonths > 0)) return false;
+    if (!featureList.every((feature) => matchesFeature(plan, feature))) return false;
+    if (tokens.length > 0) {
+      const provider = providerById.get(plan.providerId);
+      const network = networkById.get(plan.networkId);
+      const haystack = [
+        plan.name, plan.tagline, plan.description, plan.dataSummary, plan.hotspotSummary,
+        plan.callsSummary, plan.roamingSummary, plan.perks.join(" "), plan.bestFor.join(" "),
+        provider?.name ?? "", network?.name ?? "", CATEGORY_META[plan.category].label, plan.category,
+      ].join(" ").toLowerCase();
+      if (!tokens.every((token) => haystack.includes(token))) return false;
+    }
+    return true;
+  });
+
+  const rank = new Map(recommendedOrder.map((id, index) => [id, index]));
+  return [...filtered].sort((a, b) => {
+    switch (sort) {
+      case "price-asc": return effectivePrice(a) - effectivePrice(b) || a.name.localeCompare(b.name);
+      case "price-desc": return effectivePrice(b) - effectivePrice(a) || a.name.localeCompare(b.name);
+      case "data-desc": return getDataScore(b) - getDataScore(a) || effectivePrice(a) - effectivePrice(b);
+      case "name-asc": return a.name.localeCompare(b.name);
+      default: {
+        const ar = rank.has(a.id) ? rank.get(a.id)! : Number.MAX_SAFE_INTEGER;
+        const br = rank.has(b.id) ? rank.get(b.id)! : Number.MAX_SAFE_INTEGER;
+        if (ar !== br) return ar - br;
+        const af = a.featured ? 0 : 1;
+        const bf = b.featured ? 0 : 1;
+        if (af !== bf) return af - bf;
+        return effectivePrice(a) - effectivePrice(b) || a.name.localeCompare(b.name);
+      }
+    }
+  });
+}
+
+export function getRelatedPlans(plan: Plan, limit = 3): Plan[] {
+  const sameCategory = catalog.plans.filter((item) => item.category === plan.category && item.id !== plan.id);
+  const score = (item: Plan) => (item.providerId !== plan.providerId ? 0 : 1) + (item.featured ? 0 : 1);
+  return sameCategory.sort((a, b) => score(a) - score(b) || effectivePrice(a) - effectivePrice(b)).slice(0, limit);
+}
+
+export function getSourceCount(): number {
+  return getCatalogStats().sources;
+}

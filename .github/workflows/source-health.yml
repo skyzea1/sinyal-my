@@ -1,0 +1,46 @@
+name: Monthly source health
+
+on:
+  schedule:
+    - cron: "17 1 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  source-health:
+    name: Check official source links
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Check source URLs
+        run: node scripts/check-sources.mjs
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-health
+          path: |
+            source-health.md
+            source-health.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Open or update the source-health issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ ! -s source-health.md ]; then echo "Missing source-health report"; exit 1; fi
+          number=$(gh issue list --label source-health --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file source-health.md
+          else
+            gh issue create --title "Monthly source health — $(date -u +%Y-%m)" --body-file source-health.md --label source-health
+          fi

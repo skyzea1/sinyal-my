@@ -1,0 +1,998 @@
+{
+  "meta": {
+    "researchedAt": "2026-12-25T15:05:00+08:00",
+    "notes": "Research-only dataset for Sinyal (task-4, tree-683d2711bdbecfc1). Scope: redONE, BeONE Mobile, CMLink, TONE WOW, Halo Telco, HelloSIM, Mcalls, speakOUT and LIFE Telco. Confidence values: verified-official = plan facts read from official provider page (BeONE cards and Halo/Tune Talk cards were image-only and verified visually); supplied-lead = provider/host relationship from supplied Google export or secondary reporting only; needs-review = official site exists but current consumer plans/prices could not be confirmed. consumerPlansActive is true only where official current plan listings were verified; null + consumerPlansStatus 'needs-review' for Mcalls and speakOUT. Prices are RM per month/30-day cycle as published; no promo prices captured. dataGb is the total advertised data quota (for TONE WOW, HelloSIM and BeONE M48 roaming bundles it includes throttled/roaming portions - see dataSummary). contractMonths is 0 for no-contract prepaid plans and null where postpaid contract length was not stated (redONE postpaid). Only 1-3 representative monthly plans per provider were normalized; other tiers are documented in provider planSummary/notes. No prices were taken from unverified aggregators."
+  },
+  "sources": [
+    {
+      "id": "s-export",
+      "title": "Supplied Google Search export: Telco and MVNO that use 5G U Mobile (25 Dec 2026)",
+      "url": "Supplied Google Search export (research/supplied-google-search-export.md)",
+      "provider": "supplied-lead"
+    },
+    {
+      "id": "s-redone-about",
+      "title": "redONE Mobile - About Us",
+      "url": "https://www.redonemobile.com.my/en/about-us/",
+      "provider": "redONE"
+    },
+    {
+      "id": "s-redone-postpaid",
+      "title": "redONE Mobile - Hot Selling Postpaid Plans",
+      "url": "https://www.redonemobile.com.my/en/hot-selling-postpaid-plans/",
+      "provider": "redONE"
+    },
+    {
+      "id": "s-redone-prepaid",
+      "title": "redONE Mobile - The ONE Prepaid",
+      "url": "https://www.redonemobile.com.my/en/theoneprepaid/",
+      "provider": "redONE"
+    },
+    {
+      "id": "s-beone-plans",
+      "title": "BeONE Mobile - Plans",
+      "url": "https://www.beonemobile.com.my/plans",
+      "provider": "BeONE Mobile"
+    },
+    {
+      "id": "s-beone-home",
+      "title": "BeONE Mobile - Home",
+      "url": "https://www.beonemobile.com.my/",
+      "provider": "BeONE Mobile"
+    },
+    {
+      "id": "s-beone-lowyat",
+      "title": "Lowyat.NET - BeONE Mobile Officially Launches As Maxis-Powered MVNO (28 Sep 2026)",
+      "url": "https://www.lowyat.net/2026/405624/beone-mobile-officially-launches/",
+      "provider": "BeONE Mobile"
+    },
+    {
+      "id": "s-beone-soya",
+      "title": "SoyaCincau - BeONE Mobile officially launches as Maxis-powered MVNO, 150GB prepaid plan from RM25 (28 Sep 2026)",
+      "url": "https://soyacincau.com/2026/09/28/beone-mobile-official-launch-mvno-prepaid-plans/",
+      "provider": "BeONE Mobile"
+    },
+    {
+      "id": "s-cmlink-plans",
+      "title": "CMLink Malaysia - SIM Only Plans",
+      "url": "https://my.cmlink.com/en/plans/",
+      "provider": "CMLink"
+    },
+    {
+      "id": "s-maxis-cmlink",
+      "title": "Maxis Newsroom - Maxis and China Mobile International partner to launch CMLink MVNO in Malaysia (18 Aug 2025)",
+      "url": "https://www.maxis.com.my/en/about-maxis/newsroom/2025/august/maxis-and-china-mobile-international-partner-to-launch-cmlink-mvno-in-malaysia/",
+      "provider": "CMLink"
+    },
+    {
+      "id": "s-cmlink-lowyat",
+      "title": "Lowyat.NET - China Mobile's CMLink Now Offers Prepaid Plans In Malaysia; Priced From RM25/Month",
+      "url": "https://www.lowyat.net/2026/388036/china-mobile-cmlink-prepaid-plans/",
+      "provider": "CMLink"
+    },
+    {
+      "id": "s-tonewow-home",
+      "title": "tone wow - Home",
+      "url": "https://tonewow.com/",
+      "provider": "TONE WOW"
+    },
+    {
+      "id": "s-tonewow-plans",
+      "title": "tone wow - Prepaid Plans",
+      "url": "https://www.tonewow.com/Prepaid_Plans",
+      "provider": "TONE WOW"
+    },
+    {
+      "id": "s-halo-about",
+      "title": "Halo Telco - About Us",
+      "url": "https://halotelco.com/about-us",
+      "provider": "Halo Telco"
+    },
+    {
+      "id": "s-halo-epik",
+      "title": "Halo Telco - Halo EPIK plan page (Monthly tab)",
+      "url": "https://halotelco.com/plans/halo-epik",
+      "provider": "Halo Telco"
+    },
+    {
+      "id": "s-hellosim-home",
+      "title": "HelloSIM - Home / Our Plans",
+      "url": "https://www.hellosim.com.my/",
+      "provider": "HelloSIM"
+    },
+    {
+      "id": "s-hellosim-about",
+      "title": "HelloSIM - About Us",
+      "url": "https://www.hellosim.com.my/about",
+      "provider": "HelloSIM"
+    },
+    {
+      "id": "s-hellosim-simpacks",
+      "title": "HelloSIM - Plans: SIM Packs",
+      "url": "https://www.hellosim.com.my/sim-packs",
+      "provider": "HelloSIM"
+    },
+    {
+      "id": "s-mcalls-about",
+      "title": "Mcalls - About Mcalls",
+      "url": "https://mcalls.asia/about-mcalls",
+      "provider": "Mcalls"
+    },
+    {
+      "id": "s-mcalls-plans",
+      "title": "Mcalls - Plans page (plan graphic: https://mcalls.asia/version2/mcalls/slice_image/slider-surf_plan4.jpg)",
+      "url": "https://mcalls.asia/getplans",
+      "provider": "Mcalls"
+    },
+    {
+      "id": "s-mcalls-faq",
+      "title": "Mcalls - FAQ",
+      "url": "https://mcalls.asia/faq",
+      "provider": "Mcalls"
+    },
+    {
+      "id": "s-pavocomms",
+      "title": "Pavo Communications - Mcalls brand page",
+      "url": "https://pavocomms.com/mcalls.php",
+      "provider": "Mcalls"
+    },
+    {
+      "id": "s-speakout-plans",
+      "title": "speakOUT - Prepaid plans and rates",
+      "url": "https://speakout.asia/speakout.php",
+      "provider": "speakOUT"
+    },
+    {
+      "id": "s-mvno-index",
+      "title": "MVNO Index - MVNO market in Malaysia (operator, status, host network)",
+      "url": "https://mvno-index.com/mvno-markets/malaysia/",
+      "provider": "secondary"
+    },
+    {
+      "id": "s-life-home",
+      "title": "LIFE Telco - official site (Pricing section)",
+      "url": "https://lifeisshort.my/",
+      "provider": "LIFE Telco"
+    },
+    {
+      "id": "s-life-faqs",
+      "title": "LIFE Telco - FAQs",
+      "url": "https://lifeisshort.my/faqs",
+      "provider": "LIFE Telco"
+    }
+  ],
+  "providers": [
+    {
+      "id": "redone",
+      "name": "redONE",
+      "parentOperator": "redONE Network Sdn Bhd (footer: 200301016674 / 619094-D)",
+      "hostNetwork": "CelcomDigi (5G/4G)",
+      "networkConfidence": "verified-official",
+      "brandType": "MVNO; prepaid and postpaid; established 2012 as Malaysia's first MVNO offering postpaid",
+      "officialUrl": "https://www.redonemobile.com.my/en/",
+      "consumerPlansActive": true,
+      "consumerPlansStatus": "active-verified",
+      "planCategories": [
+        "prepaid",
+        "postpaid"
+      ],
+      "confidence": "verified-official",
+      "planSummary": "Prepaid The ONE Prepaid (30 days): ONE25 RM25/150GB, ONE35 RM35/250GB, ONE45 RM45/350GB; MNP port-in variants get 180GB/300GB/450GB. Postpaid: 5G Postpaid18 RM18/10GB, postpaidPLUS38 RM38/300GB, postpaidPLUS48 RM48/500GB, redplanPLUS38/48 RM38/48 with 6-month contract and free-phone fast track, postpaidFAMILY RM128/1,000GB up to 5 lines. Postpaid prices exclude Service Tax.",
+      "notes": "Official About page: established 2012, Malaysia's first MVNO to provide affordable prepaid and postpaid services; powered by Malaysia's widest 5G network. Postpaid page: 'Powered by CelcomDigi'; prepaid page: coverage provided by Celcom Axiata. Prepaid The ONE Prepaid launched 28 Sep 2026 (FAQ). Postpaid contract length is not stated on the hot-selling postpaid page (null); redplanPLUS explicitly 6-month contract.",
+      "sources": [
+        "s-redone-about",
+        "s-redone-postpaid",
+        "s-redone-prepaid",
+        "s-mvno-index"
+      ]
+    },
+    {
+      "id": "beone",
+      "name": "BeONE Mobile",
+      "parentOperator": "Not verified on official pages. SoyaCincau: previously BeONE Prepaid under redONE; became an independent MVNO powered by Maxis effective 30 Jan 2026.",
+      "hostNetwork": "Maxis (4G/5G)",
+      "networkConfidence": "verified-official",
+      "brandType": "Community-focused MVNO; prepaid only; agent/incentive business model",
+      "officialUrl": "https://www.beonemobile.com.my/",
+      "consumerPlansActive": true,
+      "consumerPlansStatus": "active-verified",
+      "planCategories": [
+        "prepaid"
+      ],
+      "confidence": "verified-official",
+      "planSummary": "Prepaid 30-day passes: M25 Advance RM25/150GB (maintain number/MNP), M30 Advance RM30/150GB (new number), M38 Pro RM38/350GB (MNP) or 300GB (new number), M48 Max RM48/550GB (MNP: 500GB domestic + 50GB ID/TH/SG roaming) or 450GB (new number: 400GB + 50GB roaming). All up to 1000Mbps, data sharing, unlimited calls (FUP). Short passes: Daily RM3/3GB/24h, Weekly RM12/15GB/7 days, Yearly RM38 (validity only) and RM58/5GB/365 days.",
+      "notes": "Plan cards verified visually from images on the official plans page (Oct/Nov 2026 material). Official launch 28 Sep 2026. News discrepancies: Lowyat launch article says RM38 gives 250GB, but official M38 Pro cards show 350GB (MNP) / 300GB (new number); SoyaCincau's new-number M48 listing says 450GB which matches official card. Official cards used. No contract per Lowyat launch report. M30/M38 new-number and yearly/short passes not all included in normalized plans (max 3 per provider).",
+      "sources": [
+        "s-beone-plans",
+        "s-beone-home",
+        "s-beone-lowyat",
+        "s-beone-soya",
+        "s-mvno-index"
+      ]
+    },
+    {
+      "id": "cmlink",
+      "name": "CMLink",
+      "parentOperator": "China Mobile International (CMI) - international MVNO brand",
+      "hostNetwork": "Maxis (4G/5G)",
+      "networkConfidence": "verified-official",
+      "brandType": "MVNO; prepaid SIM-only brand focused on Malaysia-China connectivity; eSIM and port-in available",
+      "officialUrl": "https://my.cmlink.com/en/",
+      "consumerPlansActive": true,
+      "consumerPlansStatus": "active-verified",
+      "planCategories": [
+        "prepaid"
+      ],
+      "confidence": "verified-official",
+      "planSummary": "Prepaid monthly SIM-only plans (no contract): RM25/40GB, RM35/200GB (+5GB Mainland China roaming), RM50/350GB (+10GB Mainland China roaming, 60 mins local-to-China, 30 mins China roaming voice), RM100/unlimited local data (+20GB China roaming, 400 mins local-to-China, 50 mins China roaming voice).",
+      "notes": "Maxis newsroom (18 Aug 2025) announces Maxis-CMI partnership to launch CMLink MVNO in Malaysia hosted on Maxis network. CMLink FAQ: prepaid mobile service by China Mobile International in Malaysia. Lowyat (2026): prepaid packages without contracts from RM25/month, eSIM and number porting; China roaming data included except on 40GB plan. Official plans page is JS-rendered; plan content extracted from rendered HTML. RM100 unlimited tier not in normalized plans due to max 3 per provider.",
+      "sources": [
+        "s-cmlink-plans",
+        "s-maxis-cmlink",
+        "s-cmlink-lowyat",
+        "s-mvno-index"
+      ]
+    },
+    {
+      "id": "tone-wow",
+      "name": "TONE WOW",
+      "parentOperator": "Not verified on public plan pages in this pass (operator entity needs-review)",
+      "hostNetwork": "CelcomDigi (4G/5G)",
+      "networkConfidence": "verified-official",
+      "brandType": "MVNO; prepaid-only digital brand ('The OG Prepaid That Pays')",
+      "officialUrl": "https://tonewow.com/",
+      "consumerPlansActive": true,
+      "consumerPlansStatus": "active-verified",
+      "planCategories": [
+        "prepaid"
+      ],
+      "confidence": "verified-official",
+      "planSummary": "OG auto-renewing prepaid data plans: OG10 RM10/15GB/10 days, OG20 RM20/40GB/20 days, OG35 RM35/250GB/30 days, OG50 RM50/450GB/30 days, OG60 RM60/650GB/30 days, OG100 RM100/1,200GB/30 days. Total data is split 50/50 between high-speed quota and a 20Mbps quota; unlimited calls FUP 3,000 min; hotspot shared with high-speed. Also LINDUNG RM38 plan (120GB + PA Takaful/life cover), TBD90/165/300 long-validity plans (250GB/month), XTRA short passes and Roam Passes TWR39/59/69/149.",
+      "notes": "Official tonewow.com home and Prepaid Plans page: powered by CelcomDigi. Plans auto-renew; carry-forward no. Parent/operator company not verified from official pages in this pass; mvno-index does not list it. Only OG35, OG50, OG100 included in normalized plans (max 3 per provider).",
+      "sources": [
+        "s-tonewow-home",
+        "s-tonewow-plans"
+      ]
+    },
+    {
+      "id": "halo-telco",
+      "name": "Halo Telco",
+      "parentOperator": "Halo Telco (community prepaid brand; founded 2018 in partnership with Tune Talk; legal operator entity not verified)",
+      "hostNetwork": "CelcomDigi (via Tune Talk partnership)",
+      "networkConfidence": "supplied-lead",
+      "brandType": "Community-focused prepaid MVNO / Tune Talk partner brand",
+      "officialUrl": "https://halotelco.com/",
+      "consumerPlansActive": true,
+      "consumerPlansStatus": "active-verified",
+      "planCategories": [
+        "prepaid"
+      ],
+      "confidence": "verified-official",
+      "planSummary": "Official Halo EPIK page Monthly tab publishes Tune Talk Epik+ branded cards: Epik+Call 20 RM20/15GB; Epik+ 28 RM28/100GB; Epik+ 35 RM35/250GB; Epik+ 50 RM50/500GB; Epik+ Family Safe from RM80/700GB (1 parent + 1 child line); Epik+ Family RM128/1,200GB (5 lines). All-day 5G, uncapped up to 900Mbps (no FUP), unlimited calls to all networks, hotspot shared with base quota.",
+      "notes": "Official About page: community-focused prepaid mobile brand founded 2018 in partnership with Tune Talk; benefits via Tune Talk and Zurich Takaful; 2 million+ Malaysians served; 700,000+ SIMs sold. IMPORTANT ATTRIBUTION CAVEAT: the Halo EPIK monthly plan cards are Tune Talk Epik+ branded (some say 'Available on the Tune Talk App'), so they are Tune Talk products promoted through Halo rather than clearly separate Halo-branded tariffs. The page's marketing copy says 'up to 350GB' while current cards list up to 500GB for Epik+ 50. Supplied lead lists Halo Telco as a CelcomDigi MVNO. Epik+Call 20 and family plans not included in normalized plans (max 3 per provider).",
+      "sources": [
+        "s-halo-about",
+        "s-halo-epik",
+        "s-export",
+        "s-mvno-index"
+      ]
+    },
+    {
+      "id": "hellosim",
+      "name": "HelloSIM",
+      "parentOperator": "Valyou Sdn Bhd, a subsidiary of Merchantrade Asia Sdn Bhd",
+      "hostNetwork": "CelcomDigi",
+      "networkConfidence": "verified-official",
+      "brandType": "MVNO (ASP-licensed provider of MVNO services); prepaid brand",
+      "officialUrl": "https://www.hellosim.com.my/",
+      "consumerPlansActive": true,
+      "consumerPlansStatus": "active-verified",
+      "planCategories": [
+        "prepaid"
+      ],
+      "confidence": "verified-official",
+      "planSummary": "BEST 35: RM35/30 days - 1,000GB total internet (300GB high-speed 5G uncapped + 700GB basic internet at 512kbps), 50GB hotspot, FREE local calls. Shorter passes shown: BEST 10 RM10/10 days (12GB data for all apps + free local calls) and BEST 5 RM5/5 days (8GB data for all apps + free local calls).",
+      "notes": "Official About page: HelloSIM is a mobile service brand of Valyou Sdn Bhd (200701008529 / 766531-U), a subsidiary of Merchantrade Asia Sdn Bhd; ASP-licensed MVNO powered by CelcomDigi network; prepaid mobile plans, high-speed data, local calls, IDD. Only BEST 35 is a 30-day/monthly plan; short passes not normalized. SIM pack page: Prepaid SIM Pack RM0.00, 30 days validity; pay-per-use 15 sen/30 sec domestic calls, SMS 10 sen on-net / 20 sen off-net.",
+      "sources": [
+        "s-hellosim-home",
+        "s-hellosim-about",
+        "s-hellosim-simpacks",
+        "s-export"
+      ]
+    },
+    {
+      "id": "mcalls",
+      "name": "Mcalls",
+      "parentOperator": "Pavo Communications Sdn Bhd (PAVOCOMMS) - 'A Product of PAVOCOMMS'",
+      "hostNetwork": "CelcomDigi",
+      "networkConfidence": "needs-review",
+      "brandType": "MVNO / lifestyle prepaid brand and digital services provider",
+      "officialUrl": "https://mcalls.asia/",
+      "consumerPlansActive": null,
+      "consumerPlansStatus": "needs-review",
+      "planCategories": [
+        "prepaid"
+      ],
+      "confidence": "needs-review",
+      "planSummary": "Official Plans page plan graphic ('Mcalls Affordable Prepaid Plan'): Basic Surf Plus RM8/1GB/30 days; Surf Plus RM20/3GB/30 days; Hits Comprehensive RM38/10GB/30 days. Local calls 15 sen/30 sec to all networks, local SMS 15 sen. Plan graphic appears undated and site notices date from 2017-2021, so whether these are current 2026 tariffs needs review.",
+      "notes": "Official About page confirms Mcalls is a product of Pavo Communications Sdn Bhd, incorporated 2011, MVNO and DSP; FAQ says 4G+ highspeed data, voice and text; site copyright 2026. However plan info is only a legacy slider graphic; no dated price table or current app plan list could be verified. mvno-index lists Mcalls (Pavo Communications) as Live on CelcomDigi, launched 2017-07-13, Lifestyle model. Marked needs-review: profile verified, current plan availability/prices unverified.",
+      "sources": [
+        "s-mcalls-about",
+        "s-mcalls-plans",
+        "s-mcalls-faq",
+        "s-pavocomms",
+        "s-mvno-index"
+      ]
+    },
+    {
+      "id": "speakout",
+      "name": "speakOUT",
+      "parentOperator": "Pavo Communications Sdn Bhd (per mvno-index label 'speakOUT Wireless Malaysia (Pavo)'; not verified on official speakOUT pages)",
+      "hostNetwork": "CelcomDigi (per mvno-index; not stated on official plan page)",
+      "networkConfidence": "needs-review",
+      "brandType": "MVNO; prepaid budget/roaming-oriented brand; official site appears legacy",
+      "officialUrl": "https://speakout.asia/",
+      "consumerPlansActive": null,
+      "consumerPlansStatus": "needs-review",
+      "planCategories": [
+        "prepaid"
+      ],
+      "confidence": "needs-review",
+      "planSummary": "Official plan page lists 'UNLIMITED MOBILE INTERNET' ValueSurf plans: ValueSurf10 RM10/500MB/14 days; ValueSurf20 RM20/1.0GB/30 days; ValueSurf28 RM28/1.5GB/30 days; ValueSurf38 RM38/2.5GB/30 days; ValueSurf48 RM48/3.5GB/30 days (auto-renew; basic internet speed after quota). Boosters Mark1 RM5/200MB/3 days, Mark2 RM10/500MB/7 days, Mark3 RM18/1GB/15 days. Voice/SMS plans VOX10 RM10 (50 min + 100 SMS/14 days) and VOX20 RM20 (100 min + 200 SMS/30 days). Pay-per-use: 8 sen/30 sec calls, 8 sen/SMS, 10 sen/MB.",
+      "notes": "Official speakout.asia/speakout.php still publishes the above table, but it references rates 'Effective 01/12/2016' and promotion pages list 2016-era phones, with no 2025/2026 refresh visible. mvno-index lists speakOUT Wireless Malaysia (Pavo) as Live on CelcomDigi since 2016-03-24. Parent attribution to Pavo is from mvno-index only and needs confirmation. Marked needs-review; do not present legacy prices as confirmed current tariffs.",
+      "sources": [
+        "s-speakout-plans",
+        "s-mvno-index"
+      ]
+    },
+    {
+      "id": "life-telco",
+      "name": "LIFE Telco",
+      "parentOperator": "Stallion Network Sdn Bhd (official footer: '© 2026 - LIFE by Stallion Network Sdn. Bhd.'; site also credits MBits Digital Sdn Bhd)",
+      "hostNetwork": "CelcomDigi (Digi)",
+      "networkConfidence": "supplied-lead",
+      "brandType": "MVNO; prepaid lifestyle brand (OTT, wallet, rewards, PA cover)",
+      "officialUrl": "https://lifeisshort.my/",
+      "consumerPlansActive": true,
+      "consumerPlansStatus": "active-verified",
+      "planCategories": [
+        "prepaid"
+      ],
+      "confidence": "verified-official",
+      "planSummary": "Prepaid 30-day plans: Life*30 RM30 - 100GB internet + 10GB hotspot; Life*50 RM50 - 200GB + 20GB hotspot; Life*70 RM70 - 300GB + 30GB hotspot. All: 30 days validity, unlimited voice, no SMS, RM50,000 personal accident coverage. Postpaid plans, eSIM listed as 'coming soon'.",
+      "notes": "Official site lifeisshort.my is live (© 2026 LIFE by Stallion Network Sdn. Bhd.). lifetelco.com.my returned Cloudflare Error 525 during research. FAQ: prepaid; reload via LifeTelco app or Digi's nationwide channels; port-in allowed except from Digi or Digi Tone Wow prepaid; foreign passport holders pay additional 6% SST. Host network CelcomDigi per supplied lead and official references to Digi channels; networkConfidence supplied-lead. Data boosters available via app.",
+      "sources": [
+        "s-life-home",
+        "s-life-faqs",
+        "s-export"
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "id": "redone-one25-prepaid",
+      "provider": "redONE",
+      "category": "prepaid",
+      "name": "The ONE Prepaid - ONE25",
+      "price": 25,
+      "promoPrice": null,
+      "dataSummary": "150GB high-speed 5G/4G data for new normal numbers (180GB for MNP port-in); 30-day validity; auto-renews; after quota, basic internet at 512kbps.",
+      "dataGb": 150,
+      "hotspotSummary": "Hotspot allowed (FAQ confirms); quota deduction not stated.",
+      "callsSummary": "Unlimited domestic voice calls to all networks (FUP 2,000 min; excludes video calls and special numbers).",
+      "roamingSummary": "Not included; IDD enabled by default at standard rates.",
+      "perks": [
+        "30-day recurring mobile internet plan",
+        "MNP port-in gets 180GB instead of 150GB",
+        "MNP port-in gets RM5 credit monthly for 6 months",
+        "Earn redCOIN rewards",
+        "Available from 28 September 2026"
+      ],
+      "contractMonths": 0,
+      "network": "CelcomDigi (5G/4G)",
+      "sourceUrl": "https://www.redonemobile.com.my/en/theoneprepaid/",
+      "officialUrl": "https://www.redonemobile.com.my/en/theoneprepaid/",
+      "confidence": "verified-official",
+      "notes": "Official The ONE Prepaid FAQ tables. Starter pack RM8 preloaded with RM5 credit. ONE35 RM35/250GB and ONE45 RM45/350GB also offered (MNP variants 300GB/450GB); only ONE25 normalized."
+    },
+    {
+      "id": "redone-5g-postpaid18",
+      "provider": "redONE",
+      "category": "postpaid",
+      "name": "5G Postpaid18",
+      "price": 18,
+      "promoPrice": null,
+      "dataSummary": "10GB fast internet; after monthly 4G LTE quota is used up, connection is throttled to 64kbps for unlimited data usage.",
+      "dataGb": 10,
+      "hotspotSummary": "Not stated on plan page.",
+      "callsSummary": "Unlimited calls to all networks.",
+      "roamingSummary": "Not stated on plan page.",
+      "perks": [
+        "Unlimited calls to all networks",
+        "Entry-level 5G postpaid plan",
+        "Prices exclude Service Tax"
+      ],
+      "contractMonths": null,
+      "network": "CelcomDigi (5G/4G)",
+      "sourceUrl": "https://www.redonemobile.com.my/en/hot-selling-postpaid-plans/",
+      "officialUrl": "https://www.redonemobile.com.my/en/hot-selling-postpaid-plans/",
+      "confidence": "verified-official",
+      "notes": "Official Hot Selling Postpaid Plans page. Sign-up via promotion link. Contract length not stated (null)."
+    },
+    {
+      "id": "redone-postpaidplus38",
+      "provider": "redONE",
+      "category": "postpaid",
+      "name": "postpaidPLUS38",
+      "price": 38,
+      "promoPrice": null,
+      "dataSummary": "300GB internet; after monthly 4G LTE quota is used up, connection is throttled to 64kbps for unlimited data usage.",
+      "dataGb": 300,
+      "hotspotSummary": "Not stated on plan page.",
+      "callsSummary": "Unlimited calls to all networks.",
+      "roamingSummary": "Not stated on plan page.",
+      "perks": [
+        "Unlimited calls to all networks",
+        "Bundled 10GB redSOCIAL (4G LTE)",
+        "Bundled 30GB redVIDEO (1GB/day)",
+        "Prices exclude Service Tax"
+      ],
+      "contractMonths": null,
+      "network": "CelcomDigi (5G/4G)",
+      "sourceUrl": "https://www.redonemobile.com.my/en/hot-selling-postpaid-plans/",
+      "officialUrl": "https://www.redonemobile.com.my/en/hot-selling-postpaid-plans/",
+      "confidence": "verified-official",
+      "notes": "Official Hot Selling Postpaid Plans page. Contract length not stated (null). Separate redplanPLUS38 RM38/300GB has a 6-month contract and free-phone fast track; postpaidPLUS48 RM48/500GB and postpaidFAMILY RM128/1,000GB (up to 5 lines) also listed."
+    },
+    {
+      "id": "beone-m25-advance-mnp",
+      "provider": "BeONE Mobile",
+      "category": "prepaid",
+      "name": "M25 Advance (MNP)",
+      "price": 25,
+      "promoPrice": null,
+      "dataSummary": "150GB high-speed 4G/5G data; speeds up to 1000Mbps; 30-day pass.",
+      "dataGb": 150,
+      "hotspotSummary": "Data sharing/hotspot enabled with full data quota.",
+      "callsSummary": "Unlimited calls to all networks (subject to BeONE Fair Usage Policy).",
+      "roamingSummary": "Not included.",
+      "perks": [
+        "Maintain your number (MNP)",
+        "Speeds up to 1000Mbps",
+        "Data sharing capability",
+        "Unlimited calls to all networks"
+      ],
+      "contractMonths": 0,
+      "network": "Maxis (4G/5G)",
+      "sourceUrl": "https://www.beonemobile.com.my/plans",
+      "officialUrl": "https://www.beonemobile.com.my/plans",
+      "confidence": "verified-official",
+      "notes": "Official M25 Advance plan card on BeONE plans page, verified visually. MNP-only variant. Launch coverage (Lowyat/SoyaCincau) corroborates RM25/150GB MNP plan and no contract."
+    },
+    {
+      "id": "beone-m38-pro-mnp",
+      "provider": "BeONE Mobile",
+      "category": "prepaid",
+      "name": "M38 Pro (MNP)",
+      "price": 38,
+      "promoPrice": null,
+      "dataSummary": "350GB high-speed 4G/5G data; speeds up to 1000Mbps; 30-day pass.",
+      "dataGb": 350,
+      "hotspotSummary": "Data sharing/hotspot enabled with full data quota.",
+      "callsSummary": "Unlimited calls to all networks (subject to BeONE Fair Usage Policy).",
+      "roamingSummary": "Not included.",
+      "perks": [
+        "Maintain your number (MNP)",
+        "Speeds up to 1000Mbps",
+        "Data sharing capability",
+        "Unlimited calls to all networks"
+      ],
+      "contractMonths": 0,
+      "network": "Maxis (4G/5G)",
+      "sourceUrl": "https://www.beonemobile.com.my/plans",
+      "officialUrl": "https://www.beonemobile.com.my/plans",
+      "confidence": "verified-official",
+      "notes": "Official M38 Pro MNP card shows 350GB. The new-number M38 Pro card shows 300GB for RM38. Lowyat launch article's 'RM38 250GB' conflicts with official cards; official card used."
+    },
+    {
+      "id": "beone-m48-max-mnp",
+      "provider": "BeONE Mobile",
+      "category": "prepaid",
+      "name": "M48 Max (MNP)",
+      "price": 48,
+      "promoPrice": null,
+      "dataSummary": "550GB total: 500GB domestic data + 50GB data roaming in Indonesia, Thailand and Singapore; speeds up to 1000Mbps; 30-day pass.",
+      "dataGb": 550,
+      "hotspotSummary": "Data sharing/hotspot enabled.",
+      "callsSummary": "Unlimited calls to all networks (subject to BeONE Fair Usage Policy).",
+      "roamingSummary": "50GB data roaming for Indonesia, Thailand and Singapore included.",
+      "perks": [
+        "Maintain your number (MNP)",
+        "500GB domestic + 50GB roaming data",
+        "Speeds up to 1000Mbps",
+        "Data sharing capability",
+        "Unlimited calls to all networks"
+      ],
+      "contractMonths": 0,
+      "network": "Maxis (4G/5G)",
+      "sourceUrl": "https://www.beonemobile.com.my/plans",
+      "officialUrl": "https://www.beonemobile.com.my/plans",
+      "confidence": "verified-official",
+      "notes": "Official M48 Max MNP card shows 500GB+50GB data roaming (550GB). New-number M48 Max card shows 400GB+50GB roaming (450GB) for RM48. Roaming flags on card: Indonesia, Thailand, Singapore."
+    },
+    {
+      "id": "cmlink-40gb-monthly",
+      "provider": "CMLink",
+      "category": "prepaid",
+      "name": "CMLink 40GB Monthly Plan",
+      "price": 25,
+      "promoPrice": null,
+      "dataSummary": "40GB Malaysia local 4G/5G data; prepaid monthly plan; plan switch flexible.",
+      "dataGb": 40,
+      "hotspotSummary": "Hotspot included (marketed as 4G/5G Data & Hotspot).",
+      "callsSummary": "Unlimited Malaysia call minutes.",
+      "roamingSummary": "No Mainland China roaming data listed for this tier.",
+      "perks": [
+        "Prepaid SIM-only, no contract",
+        "Unlimited local calls",
+        "10 local SMS",
+        "Plan switch flexibly",
+        "eSIM and number port-in available"
+      ],
+      "contractMonths": 0,
+      "network": "Maxis (4G/5G)",
+      "sourceUrl": "https://my.cmlink.com/en/plans/",
+      "officialUrl": "https://my.cmlink.com/en/plans/",
+      "confidence": "verified-official",
+      "notes": "Official CMLink plans page (JS-rendered HTML). Lowyat: cheapest option RM25/month includes 40GB data and unlimited call minutes in Malaysia; prepaid packages without contracts."
+    },
+    {
+      "id": "cmlink-200gb-monthly",
+      "provider": "CMLink",
+      "category": "prepaid",
+      "name": "CMLink 200GB Monthly Plan",
+      "price": 35,
+      "promoPrice": null,
+      "dataSummary": "200GB Malaysia local 4G/5G data; prepaid monthly plan.",
+      "dataGb": 200,
+      "hotspotSummary": "Hotspot included (marketed as 4G/5G Data & Hotspot).",
+      "callsSummary": "Unlimited Malaysia call minutes.",
+      "roamingSummary": "5GB Mainland China roaming data included.",
+      "perks": [
+        "Prepaid SIM-only, no contract",
+        "Unlimited local calls",
+        "10 local SMS",
+        "5GB Mainland China roaming data",
+        "eSIM and number port-in available"
+      ],
+      "contractMonths": 0,
+      "network": "Maxis (4G/5G)",
+      "sourceUrl": "https://my.cmlink.com/en/plans/",
+      "officialUrl": "https://my.cmlink.com/en/plans/",
+      "confidence": "verified-official",
+      "notes": "Official CMLink plans page rendered HTML; Lowyat confirms RM35/month 200GB tier."
+    },
+    {
+      "id": "cmlink-350gb-monthly",
+      "provider": "CMLink",
+      "category": "prepaid",
+      "name": "CMLink 350GB Monthly Plan",
+      "price": 50,
+      "promoPrice": null,
+      "dataSummary": "350GB Malaysia local 4G/5G data; prepaid monthly plan.",
+      "dataGb": 350,
+      "hotspotSummary": "Hotspot included (marketed as 4G/5G Data & Hotspot).",
+      "callsSummary": "Unlimited Malaysia call minutes; 60 mins from local to Mainland China.",
+      "roamingSummary": "10GB Mainland China roaming data; 30 mins Mainland China roaming voice.",
+      "perks": [
+        "Prepaid SIM-only, no contract",
+        "Best Selling plan",
+        "10GB Mainland China roaming data",
+        "60 mins local to Mainland China",
+        "30 mins Mainland China roaming voice"
+      ],
+      "contractMonths": 0,
+      "network": "Maxis (4G/5G)",
+      "sourceUrl": "https://my.cmlink.com/en/plans/",
+      "officialUrl": "https://my.cmlink.com/en/plans/",
+      "confidence": "verified-official",
+      "notes": "Official CMLink plans page rendered HTML; tagged Best Selling. A fourth tier at RM100/month (unlimited local data, 20GB Mainland China roaming, 400 mins local to Mainland China, 50 mins Mainland China roaming voice) is also listed but not normalized (max 3 per provider)."
+    },
+    {
+      "id": "tone-wow-og35",
+      "provider": "TONE WOW",
+      "category": "prepaid",
+      "name": "OG35",
+      "price": 35,
+      "promoPrice": null,
+      "dataSummary": "250GB total: 125GB high-speed + 125GB at 20Mbps; 4G/5G; 30 days validity; auto-renews; carry-forward no.",
+      "dataGb": 250,
+      "hotspotSummary": "Shared with high-speed quota.",
+      "callsSummary": "Unlimited calls (FUP 3,000 min to all networks).",
+      "roamingSummary": "Not included; separate Roam Pass add-ons available.",
+      "perks": [
+        "30-day auto-renewing plan",
+        "1GB free basic internet",
+        "Cashback every reload",
+        "Free insurance up to RM54,000 (per OG Data Plans section)"
+      ],
+      "contractMonths": 0,
+      "network": "CelcomDigi (4G/5G)",
+      "sourceUrl": "https://www.tonewow.com/Prepaid_Plans",
+      "officialUrl": "https://www.tonewow.com/Prepaid_Plans",
+      "confidence": "verified-official",
+      "notes": "Official tone wow Prepaid Plans page; tagged Hot Seller. Total data includes a throttled 20Mbps portion. Total data 250GB treated as dataGb; high-speed portion is 125GB."
+    },
+    {
+      "id": "tone-wow-og50",
+      "provider": "TONE WOW",
+      "category": "prepaid",
+      "name": "OG50",
+      "price": 50,
+      "promoPrice": null,
+      "dataSummary": "450GB total: 225GB high-speed + 225GB at 20Mbps; 4G/5G; 30 days validity; auto-renews; carry-forward no.",
+      "dataGb": 450,
+      "hotspotSummary": "Shared with high-speed quota.",
+      "callsSummary": "Unlimited calls (FUP 3,000 min to all networks).",
+      "roamingSummary": "Not included; separate Roam Pass add-ons available.",
+      "perks": [
+        "30-day auto-renewing plan",
+        "1GB free basic internet",
+        "Cashback every reload",
+        "Free insurance up to RM54,000 (per OG Data Plans section)"
+      ],
+      "contractMonths": 0,
+      "network": "CelcomDigi (4G/5G)",
+      "sourceUrl": "https://www.tonewow.com/Prepaid_Plans",
+      "officialUrl": "https://www.tonewow.com/Prepaid_Plans",
+      "confidence": "verified-official",
+      "notes": "Official tone wow Prepaid Plans page; tagged Best Value. High-speed portion is 225GB; remaining 225GB at 20Mbps."
+    },
+    {
+      "id": "tone-wow-og100",
+      "provider": "TONE WOW",
+      "category": "prepaid",
+      "name": "OG100",
+      "price": 100,
+      "promoPrice": null,
+      "dataSummary": "1,200GB total: 600GB high-speed + 600GB at 20Mbps; 4G/5G; 30 days validity; auto-renews; carry-forward no.",
+      "dataGb": 1200,
+      "hotspotSummary": "Shared with high-speed quota.",
+      "callsSummary": "Unlimited calls (FUP 3,000 min to all networks).",
+      "roamingSummary": "Not included; separate Roam Pass add-ons available.",
+      "perks": [
+        "30-day auto-renewing plan",
+        "1GB free basic internet",
+        "Cashback every reload",
+        "Free insurance up to RM54,000 (per OG Data Plans section)"
+      ],
+      "contractMonths": 0,
+      "network": "CelcomDigi (4G/5G)",
+      "sourceUrl": "https://www.tonewow.com/Prepaid_Plans",
+      "officialUrl": "https://www.tonewow.com/Prepaid_Plans",
+      "confidence": "verified-official",
+      "notes": "Official tone wow Prepaid Plans page; tagged Super Deal. High-speed portion is 600GB; remaining 600GB at 20Mbps. Other tiers OG10 RM10/15GB/10 days, OG20 RM20/40GB/20 days, OG60 RM60/650GB/30 days not normalized."
+    },
+    {
+      "id": "halo-telco-epikplus-28",
+      "provider": "Halo Telco",
+      "category": "prepaid",
+      "name": "Epik+ 28",
+      "price": 28,
+      "promoPrice": null,
+      "dataSummary": "100GB high-speed 4G/5G data; all-day Ultra Fast 5G; uncapped speed up to 900Mbps (no FUP); monthly plan.",
+      "dataGb": 100,
+      "hotspotSummary": "Hotspot shared with base quota.",
+      "callsSummary": "Unlimited calls to all networks.",
+      "roamingSummary": "Promo: free 1-month Global E-Roaming (Umrah & Hajj); other Epik+ cards reference free Global E-Roaming (Beta) in 13 countries.",
+      "perks": [
+        "Uncapped speed up to 900Mbps (no FUP)",
+        "All-day 5G",
+        "Nova (Astrology) worth RM30",
+        "PA insurance up to RM10,000",
+        "Free 1-month Global E-Roaming promo"
+      ],
+      "contractMonths": 0,
+      "network": "CelcomDigi (via Tune Talk)",
+      "sourceUrl": "https://halotelco.com/plans/halo-epik",
+      "officialUrl": "https://halotelco.com/plans/halo-epik",
+      "confidence": "verified-official",
+      "notes": "Plan card published on Halo Telco's official Halo EPIK page Monthly tab, but card is Tune Talk Epik+ branded. Halo Telco is a Tune Talk community partner; treat as a Tune Talk product promoted through Halo rather than a clearly separate Halo-branded tariff. Card says pay RM28 get RM35/month valueback."
+    },
+    {
+      "id": "halo-telco-epikplus-35",
+      "provider": "Halo Telco",
+      "category": "prepaid",
+      "name": "Epik+ 35",
+      "price": 35,
+      "promoPrice": null,
+      "dataSummary": "250GB high-speed 4G/5G data; all-day Ultra Fast 5G; uncapped speed up to 900Mbps (no FUP); monthly plan.",
+      "dataGb": 250,
+      "hotspotSummary": "Hotspot shared with base quota.",
+      "callsSummary": "Unlimited calls to all networks.",
+      "roamingSummary": "Promo: free 1-month Global E-Roaming (Umrah & Hajj); other Epik+ cards reference free Global E-Roaming (Beta) in 13 countries.",
+      "perks": [
+        "Uncapped speed up to 900Mbps (no FUP)",
+        "All-day 5G",
+        "Nova (Astrology) worth RM30",
+        "Games & Drama Access worth RM30",
+        "PA insurance up to RM100,000",
+        "Free 1-month Global E-Roaming promo"
+      ],
+      "contractMonths": 0,
+      "network": "CelcomDigi (via Tune Talk)",
+      "sourceUrl": "https://halotelco.com/plans/halo-epik",
+      "officialUrl": "https://halotelco.com/plans/halo-epik",
+      "confidence": "verified-official",
+      "notes": "Plan card published on Halo Telco's official Halo EPIK page Monthly tab, but card is Tune Talk Epik+ branded (attribution caveat). Card says pay RM35 get RM70/month valueback."
+    },
+    {
+      "id": "halo-telco-epikplus-50",
+      "provider": "Halo Telco",
+      "category": "prepaid",
+      "name": "Epik+ 50",
+      "price": 50,
+      "promoPrice": null,
+      "dataSummary": "500GB high-speed 4G/5G data; all-day Ultra Fast 5G; uncapped speed up to 900Mbps (no FUP); monthly plan.",
+      "dataGb": 500,
+      "hotspotSummary": "Hotspot shared with base quota.",
+      "callsSummary": "Unlimited calls to all networks.",
+      "roamingSummary": "Free Global E-Roaming (Beta) in 13 countries included (worth RM60/month per card).",
+      "perks": [
+        "Uncapped speed up to 900Mbps (no FUP)",
+        "All-day 5G",
+        "Free Global E-Roaming (Beta) in 13 countries",
+        "Nova (Astrology) worth RM30",
+        "Games & Drama Access worth RM30",
+        "PA insurance up to RM150,000",
+        "Foodpanda Pandapro and ShopeeVIP subscriptions"
+      ],
+      "contractMonths": 0,
+      "network": "CelcomDigi (via Tune Talk)",
+      "sourceUrl": "https://halotelco.com/plans/halo-epik",
+      "officialUrl": "https://halotelco.com/plans/halo-epik",
+      "confidence": "verified-official",
+      "notes": "Plan card published on Halo Telco's official Halo EPIK page Monthly tab, but card is Tune Talk Epik+ branded (attribution caveat). Card says pay RM50 get RM156/month valueback. Halo page descriptive copy says 'up to 350GB' while this card lists 500GB; card treated as current. Epik+Call 20 RM20/15GB and Epik+ Family Safe RM80/700GB, Epik+ Family RM128/1,200GB also shown but not normalized."
+    },
+    {
+      "id": "hellosim-best-35",
+      "provider": "HelloSIM",
+      "category": "prepaid",
+      "name": "BEST 35",
+      "price": 35,
+      "promoPrice": null,
+      "dataSummary": "1,000GB total internet: 300GB high-speed 5G (uncapped) + 700GB basic internet at 512kbps; 30 days validity.",
+      "dataGb": 1000,
+      "hotspotSummary": "50GB hotspot.",
+      "callsSummary": "FREE local calls.",
+      "roamingSummary": "Not stated on plan page.",
+      "perks": [
+        "300GB high-speed 5G uncapped",
+        "700GB basic internet at 512kbps",
+        "50GB hotspot",
+        "FREE local calls",
+        "30-day validity"
+      ],
+      "contractMonths": 0,
+      "network": "CelcomDigi",
+      "sourceUrl": "https://www.hellosim.com.my/",
+      "officialUrl": "https://www.hellosim.com.my/",
+      "confidence": "verified-official",
+      "notes": "Official HelloSIM homepage 'Our Plans' listing. Only 30-day plan displayed; BEST 10 (RM10/10 days, 12GB data for all apps) and BEST 5 (RM5/5 days, 8GB) are short passes, not monthly, so not normalized. dataGb is total advertised 1,000GB; high-speed portion is 300GB."
+    },
+    {
+      "id": "mcalls-basic-surf-plus",
+      "provider": "Mcalls",
+      "category": "prepaid",
+      "name": "Basic Surf Plus",
+      "price": 8,
+      "promoPrice": null,
+      "dataSummary": "1GB non-stop high-speed internet; 30 days validity.",
+      "dataGb": 1,
+      "hotspotSummary": "Not stated.",
+      "callsSummary": "Pay-per-use local calls to all networks at 15 sen/30 seconds; local SMS 15 sen/SMS.",
+      "roamingSummary": "Not stated; wRoamSurf roaming add-on promoted separately.",
+      "perks": [
+        "30-day validity",
+        "Affordable prepaid plan"
+      ],
+      "contractMonths": 0,
+      "network": "CelcomDigi",
+      "sourceUrl": "https://mcalls.asia/getplans",
+      "officialUrl": "https://mcalls.asia/getplans",
+      "confidence": "needs-review",
+      "notes": "Taken from official mcalls.asia plan graphic 'Mcalls Affordable Prepaid Plan' (slider-surf_plan4.jpg). Site live with 2026 copyright but plan graphic undated and notices date 2017-2021; current availability/pricing needs confirmation."
+    },
+    {
+      "id": "mcalls-surf-plus",
+      "provider": "Mcalls",
+      "category": "prepaid",
+      "name": "Surf Plus",
+      "price": 20,
+      "promoPrice": null,
+      "dataSummary": "3GB non-stop high-speed internet; 30 days validity.",
+      "dataGb": 3,
+      "hotspotSummary": "Not stated.",
+      "callsSummary": "Pay-per-use local calls to all networks at 15 sen/30 seconds; local SMS 15 sen/SMS.",
+      "roamingSummary": "Not stated; wRoamSurf roaming add-on promoted separately.",
+      "perks": [
+        "30-day validity",
+        "Affordable prepaid plan"
+      ],
+      "contractMonths": 0,
+      "network": "CelcomDigi",
+      "sourceUrl": "https://mcalls.asia/getplans",
+      "officialUrl": "https://mcalls.asia/getplans",
+      "confidence": "needs-review",
+      "notes": "From official mcalls.asia plan graphic. Undated; current availability/pricing needs confirmation."
+    },
+    {
+      "id": "mcalls-hits-comprehensive",
+      "provider": "Mcalls",
+      "category": "prepaid",
+      "name": "Hits Comprehensive",
+      "price": 38,
+      "promoPrice": null,
+      "dataSummary": "10GB non-stop high-speed internet; 30 days validity.",
+      "dataGb": 10,
+      "hotspotSummary": "Not stated.",
+      "callsSummary": "Pay-per-use local calls to all networks at 15 sen/30 seconds; local SMS 15 sen/SMS.",
+      "roamingSummary": "Not stated; wRoamSurf roaming add-on promoted separately.",
+      "perks": [
+        "30-day validity",
+        "Affordable prepaid plan"
+      ],
+      "contractMonths": 0,
+      "network": "CelcomDigi",
+      "sourceUrl": "https://mcalls.asia/getplans",
+      "officialUrl": "https://mcalls.asia/getplans",
+      "confidence": "needs-review",
+      "notes": "From official mcalls.asia plan graphic. Undated; current availability/pricing needs confirmation. Old Jaringan Prihatin device-bundle pages on the same site are marked Sales Ended and were not used for pricing."
+    },
+    {
+      "id": "speakout-valuesurf20",
+      "provider": "speakOUT",
+      "category": "prepaid",
+      "name": "ValueSurf20",
+      "price": 20,
+      "promoPrice": null,
+      "dataSummary": "1.0GB mobile internet; 30 days validity; auto-renews on expiry; speed drops to basic internet after quota.",
+      "dataGb": 1,
+      "hotspotSummary": "Not stated.",
+      "callsSummary": "Data plan; pay-per-use voice 8 sen/30 sec to local networks.",
+      "roamingSummary": "Not included; IDD rates published separately.",
+      "perks": [
+        "30-day validity",
+        "Auto-renews on expiry",
+        "Basic internet after quota"
+      ],
+      "contractMonths": 0,
+      "network": "CelcomDigi (per mvno-index; not stated on plan page)",
+      "sourceUrl": "https://speakout.asia/speakout.php",
+      "officialUrl": "https://speakout.asia/speakout.php",
+      "confidence": "needs-review",
+      "notes": "Official speakout.asia plan table, which appears legacy (pay-per-use rates noted effective 01/12/2016). mvno-index lists speakOUT as Live on CelcomDigi but official site shows no 2025/2026 refresh. Do not treat as confirmed current tariff."
+    },
+    {
+      "id": "speakout-valuesurf38",
+      "provider": "speakOUT",
+      "category": "prepaid",
+      "name": "ValueSurf38",
+      "price": 38,
+      "promoPrice": null,
+      "dataSummary": "2.5GB mobile internet; 30 days validity; auto-renews on expiry; speed drops to basic internet after quota.",
+      "dataGb": 2.5,
+      "hotspotSummary": "Not stated.",
+      "callsSummary": "Data plan; pay-per-use voice 8 sen/30 sec to local networks.",
+      "roamingSummary": "Not included; IDD rates published separately.",
+      "perks": [
+        "30-day validity",
+        "Auto-renews on expiry",
+        "Basic internet after quota"
+      ],
+      "contractMonths": 0,
+      "network": "CelcomDigi (per mvno-index; not stated on plan page)",
+      "sourceUrl": "https://speakout.asia/speakout.php",
+      "officialUrl": "https://speakout.asia/speakout.php",
+      "confidence": "needs-review",
+      "notes": "Legacy official speakout.asia plan table; current availability unverified."
+    },
+    {
+      "id": "speakout-valuesurf48",
+      "provider": "speakOUT",
+      "category": "prepaid",
+      "name": "ValueSurf48",
+      "price": 48,
+      "promoPrice": null,
+      "dataSummary": "3.5GB mobile internet; 30 days validity; auto-renews on expiry; speed drops to basic internet after quota.",
+      "dataGb": 3.5,
+      "hotspotSummary": "Not stated.",
+      "callsSummary": "Data plan; pay-per-use voice 8 sen/30 sec to local networks.",
+      "roamingSummary": "Not included; IDD rates published separately.",
+      "perks": [
+        "30-day validity",
+        "Auto-renews on expiry",
+        "Basic internet after quota"
+      ],
+      "contractMonths": 0,
+      "network": "CelcomDigi (per mvno-index; not stated on plan page)",
+      "sourceUrl": "https://speakout.asia/speakout.php",
+      "officialUrl": "https://speakout.asia/speakout.php",
+      "confidence": "needs-review",
+      "notes": "Legacy official speakout.asia plan table; current availability unverified. Also listed: ValueSurf10 RM10/500MB/14 days and ValueSurf28 RM28/1.5GB/30 days; boosters Mark1-3."
+    },
+    {
+      "id": "life-telco-life30",
+      "provider": "LIFE Telco",
+      "category": "prepaid",
+      "name": "Life*30",
+      "price": 30,
+      "promoPrice": null,
+      "dataSummary": "100GB internet data; 30 days validity.",
+      "dataGb": 100,
+      "hotspotSummary": "10GB hotspot.",
+      "callsSummary": "Unlimited voice calls; no SMS included.",
+      "roamingSummary": "Not stated on plan page.",
+      "perks": [
+        "RM50,000 personal accident coverage",
+        "30-day validity",
+        "Life Cinema OTT, Life Wallet and rewards in app"
+      ],
+      "contractMonths": 0,
+      "network": "CelcomDigi (Digi)",
+      "sourceUrl": "https://lifeisshort.my/",
+      "officialUrl": "https://lifeisshort.my/",
+      "confidence": "verified-official",
+      "notes": "Official lifeisshort.my pricing section. Prepaid; FAQ says reload via Digi's nationwide channels and port-in excludes Digi/Digi Tone Wow prepaid. lifetelco.com.my returned Cloudflare 525 during research; lifeisshort.my is live."
+    },
+    {
+      "id": "life-telco-life50",
+      "provider": "LIFE Telco",
+      "category": "prepaid",
+      "name": "Life*50",
+      "price": 50,
+      "promoPrice": null,
+      "dataSummary": "200GB internet data; 30 days validity.",
+      "dataGb": 200,
+      "hotspotSummary": "20GB hotspot.",
+      "callsSummary": "Unlimited voice calls; no SMS included.",
+      "roamingSummary": "Not stated on plan page.",
+      "perks": [
+        "RM50,000 personal accident coverage",
+        "30-day validity",
+        "Life Cinema OTT, Life Wallet and rewards in app"
+      ],
+      "contractMonths": 0,
+      "network": "CelcomDigi (Digi)",
+      "sourceUrl": "https://lifeisshort.my/",
+      "officialUrl": "https://lifeisshort.my/",
+      "confidence": "verified-official",
+      "notes": "Official lifeisshort.my pricing section. Prepaid; 30-day validity."
+    },
+    {
+      "id": "life-telco-life70",
+      "provider": "LIFE Telco",
+      "category": "prepaid",
+      "name": "Life*70",
+      "price": 70,
+      "promoPrice": null,
+      "dataSummary": "300GB internet data; 30 days validity.",
+      "dataGb": 300,
+      "hotspotSummary": "30GB hotspot.",
+      "callsSummary": "Unlimited voice calls; no SMS included.",
+      "roamingSummary": "Not stated on plan page.",
+      "perks": [
+        "RM50,000 personal accident coverage",
+        "30-day validity",
+        "Life Cinema OTT, Life Wallet and rewards in app",
+        "Tagged POPULAR"
+      ],
+      "contractMonths": 0,
+      "network": "CelcomDigi (Digi)",
+      "sourceUrl": "https://lifeisshort.my/",
+      "officialUrl": "https://lifeisshort.my/",
+      "confidence": "verified-official",
+      "notes": "Official lifeisshort.my pricing section; tagged POPULAR. Prepaid; 30-day validity."
+    }
+  ]
+}
