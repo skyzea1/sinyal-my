@@ -1,23 +1,35 @@
 name: Dependabot auto-merge
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
   contents: write
   pull-requests: write
+  actions: read
 
 jobs:
   auto-merge:
     name: Enable auto-merge for Dependabot updates
-    if: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'skyzea1/sinyal-my' }}
+    if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Enable squash auto-merge
+      - name: Enable squash auto-merge after green CI
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge --auto --squash --delete-branch "$PR_URL"
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          pr=$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" --jq '.[0] | [.number, .user.login, .state] | @tsv' 2>/dev/null || true)
+          if [ -z "$pr" ]; then echo "No pull request found for $HEAD_SHA"; exit 0; fi
+          number=$(printf '%s' "$pr" | cut -f1)
+          author=$(printf '%s' "$pr" | cut -f2)
+          state=$(printf '%s' "$pr" | cut -f3)
+          echo "PR #$number author=$author state=$state"
+          if [ "$author" != "dependabot[bot]" ] || [ "$state" != "open" ]; then echo "Not an open Dependabot PR; skipping."; exit 0; fi
+          gh pr merge "$number" --repo "$REPO" --auto --squash --delete-branch
