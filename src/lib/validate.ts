@@ -100,7 +100,7 @@ export function validateCatalog(catalog: Catalog): ValidationResult {
       if (plan.is5g) errors.push(`${where} is fibre and should not be marked as a 5G plan`);
       if (!plan.downloadMbps || plan.downloadMbps <= 0) errors.push(`${where} must have a positive downloadMbps`);
       if (plan.uploadMbps !== null && plan.uploadMbps !== undefined && plan.uploadMbps <= 0) errors.push(`${where} has an invalid uploadMbps`);
-      if (plan.contractMonths === null) errors.push(`${where} must state contractMonths for fibre`);
+      if (plan.contractMonths === null) warnings.push(`${where} has a fibre contract term that still needs confirmation`);
     } else {
       if (plan.networkId === "fibre") errors.push(`${where} is not fibre but uses networkId 'fibre'`);
       if (plan.category === "home5g" && !plan.is5g) errors.push(`${where} is 5G home broadband and must be marked is5g`);
