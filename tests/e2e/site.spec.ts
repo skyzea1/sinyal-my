@@ -42,16 +42,18 @@ test.describe("home and discovery", () => {
     await search.fill("Yes 5G");
     await search.press("Enter");
     await expect(page).toHaveURL(/\/plans\/\?q=Yes/);
+    await expect(page.locator(".active-chip").filter({ hasText: "Yes 5G" })).toBeVisible();
     await expect(page.locator(".plan-card").first()).toBeVisible();
     const count = Number(await page.locator(".results-bar .results-count strong").innerText());
     expect(count).toBeGreaterThan(0);
-    await expect(page.locator(".active-chip").filter({ hasText: "Yes 5G" })).toBeVisible();
   });
 
   test("category card opens the explorer pre-filtered to fibre", async ({ page }) => {
     await page.goto("/");
     await page.locator("a.category-card").filter({ hasText: "Fibre broadband" }).click();
     await expect(page).toHaveURL(/category=fibre/);
+    await expect(page.locator(".category-tab.is-active")).toContainText("Fibre");
+    await expect(page.locator(".active-chip").filter({ hasText: "Fibre broadband" })).toBeVisible();
     await expect(page.locator(".plan-card").first()).toBeVisible();
     const categories = await page.locator(".plan-card").evaluateAll((cards) => cards.map((card) => card.getAttribute("data-category")));
     expect(categories.length).toBeGreaterThan(0);
@@ -108,6 +110,7 @@ test.describe("plan explorer", () => {
     for (let index = 1; index < numeric.length; index += 1) expect(numeric[index - 1]).toBeLessThanOrEqual(numeric[index]);
 
     await page.goto("/plans/?category=prepaid&contract=no-contract");
+    await expect(page.locator(".active-chip").filter({ hasText: "No lock-in" })).toBeVisible();
     await expect(page.locator(".plan-card").first()).toBeVisible();
     const contractValues = await page.locator(".plan-card .plan-spec").filter({ hasText: "Contract" }).locator(".plan-spec-value").allInnerTexts();
     expect(contractValues.length).toBeGreaterThan(0);
@@ -121,6 +124,22 @@ test.describe("plan explorer", () => {
     await page.locator(".empty-state button").click();
     await expect(page.locator(".plan-card").first()).toBeVisible();
     await expect(page).not.toHaveURL(/q=/);
+  });
+
+  test("deep links hydrate without browser errors or mismatched content", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto("/plans/?category=fibre&max=150&sort=price-asc");
+    await expect(page.locator(".category-tab.is-active")).toContainText("Fibre");
+    await expect(page.locator(".plan-card").first()).toBeVisible();
+    const categories = await page.locator(".plan-card").evaluateAll((cards) => cards.map((card) => card.getAttribute("data-category")));
+    expect(categories.length).toBeGreaterThan(0);
+    expect(categories.every((category) => category === "fibre")).toBe(true);
+    await page.goto("/compare/?ids=unifi-home-fibre-500mbps,time-fibre-home-600mbps".replace("unifi", "unifi"));
+    await expect(page.locator(".compare-table thead th.plan-col")).toHaveCount(2);
+    await page.waitForTimeout(300);
+    expect(errors).toEqual([]);
   });
 
   test("explorer has no serious accessibility violations", async ({ page }) => {

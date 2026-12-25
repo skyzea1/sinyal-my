@@ -79,19 +79,31 @@ export function PlanExplorer() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const spString = searchParams.toString();
-  const [state, setState] = useState<ExplorerState>(() => parseExplorerState(new URLSearchParams(spString)));
+  // Always start from the same defaults as the prerendered HTML, then apply the URL
+  // after mount. This avoids React hydration mismatches on deep links such as
+  // /plans/?category=fibre or /plans/?q=unlimited while keeping filters shareable.
+  const [state, setState] = useState<ExplorerState>(() => ({ ...DEFAULT_STATE, providers: [], features: [] }));
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const lastWrittenRef = useRef<string | null>(spString);
+  const [ready, setReady] = useState(false);
+  const lastWrittenRef = useRef<string | null>(null);
+  const syncingRef = useRef(false);
 
-  // Follow browser back/forward or links that change the query string.
+  // Follow the URL on first load, browser back/forward and links that change the query.
   useEffect(() => {
     if (lastWrittenRef.current === spString) return;
     lastWrittenRef.current = spString;
+    syncingRef.current = true;
     setState(parseExplorerState(new URLSearchParams(spString)));
+    setReady(true);
   }, [spString]);
 
   // Keep filters shareable in the URL without adding history entries.
   useEffect(() => {
+    if (!ready) return;
+    if (syncingRef.current) {
+      syncingRef.current = false;
+      return;
+    }
     const next = buildQuery(state);
     if (next === spString) {
       lastWrittenRef.current = next;
@@ -99,7 +111,7 @@ export function PlanExplorer() {
     }
     lastWrittenRef.current = next;
     router.replace(next ? `/plans/?${next}` : "/plans/", { scroll: false });
-  }, [state, spString, router]);
+  }, [state, spString, router, ready]);
 
   const filtered = useMemo(() => filterAndSortPlans(catalog.plans, {
     q: state.q,

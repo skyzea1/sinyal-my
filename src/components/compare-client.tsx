@@ -40,12 +40,19 @@ export function CompareClient() {
   const idsParam = searchParams.get("ids") ?? "";
   const { items, remove, clear, replace } = useCompare();
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
+  const [mounted, setMounted] = useState(false);
 
-  const urlIds = useMemo(() => parseCompareParam(idsParam, validIds), [idsParam]);
+  // Render the same empty state as the prerendered HTML on first paint, then read
+  // shared comparison IDs after mount. This keeps shared links hydration-safe.
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const urlIds = useMemo(() => (mounted ? parseCompareParam(idsParam, validIds) : []), [idsParam, mounted]);
 
   useEffect(() => {
-    if (urlIds.length > 0) replace(urlIds);
-  }, [urlIds, replace]);
+    if (mounted && urlIds.length > 0) replace(urlIds);
+  }, [mounted, urlIds, replace]);
 
   const ids = urlIds.length > 0 ? urlIds : items;
   const plans = ids.map((id) => getPlanById(id)).filter((plan): plan is Plan => Boolean(plan));
