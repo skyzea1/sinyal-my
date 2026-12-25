@@ -43,7 +43,7 @@ test.describe("home and discovery", () => {
     await search.press("Enter");
     await expect(page).toHaveURL(/\/plans\/\?q=Yes/);
     await expect(page.locator(".plan-card").first()).toBeVisible();
-    const count = Number(await page.locator(".results-count strong").innerText());
+    const count = Number(await page.locator(".results-bar .results-count strong").innerText());
     expect(count).toBeGreaterThan(0);
     await expect(page.locator(".active-chip").filter({ hasText: "Yes 5G" })).toBeVisible();
   });
@@ -172,8 +172,13 @@ test.describe("comparison workflow", () => {
     await expect(page.locator(".compare-empty")).toBeVisible();
     await expect(page.locator(".compare-suggestions .plan-card")).toHaveCount(3);
     await page.locator(".compare-suggestions .compare-toggle").first().click();
-    await expect(page.locator(".compare-bar")).toContainText("1 of 3 selected");
-    await page.locator(".compare-suggestions .compare-toggle").nth(1).click();
+    await expect(page.locator(".compare-table thead th.plan-col")).toHaveCount(1);
+    await page.getByRole("link", { name: "Add another plan" }).click();
+    await expect(page).toHaveURL(/\/plans\/$/);
+    await expect(page.locator(".plan-card").first()).toBeVisible();
+    await page.locator(".plan-card .compare-toggle[aria-pressed='false']").first().click();
+    await expect(page.locator(".compare-bar")).toContainText("2 of 3 selected");
+    await page.locator(".compare-bar a.btn").click();
     await expect(page.locator(".compare-table thead th.plan-col")).toHaveCount(2);
   });
 
@@ -201,7 +206,7 @@ test.describe("details and editorial", () => {
     await expect(page.getByRole("heading", { name: "What you get" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Before you sign up" })).toBeVisible();
     await expect(page.locator(".buy-source a")).toHaveAttribute("href", /^https:\/\//);
-    await page.getByRole("button", { name: /Add .* to comparison/ }).click();
+    await page.locator(".detail-buy-box").getByRole("button", { name: /Add to compare/ }).click();
     await expect(page.locator(".compare-bar")).toContainText("1 of 3 selected");
     await expectNoOverflow(page);
   });

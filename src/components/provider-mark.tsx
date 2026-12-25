@@ -4,11 +4,14 @@ import type { Provider } from "@/lib/types";
 function contrastInk(hex: string): string {
   const value = hex.replace("#", "");
   if (value.length !== 6) return "#ffffff";
-  const r = parseInt(value.slice(0, 2), 16) / 255;
-  const g = parseInt(value.slice(2, 4), 16) / 255;
-  const b = parseInt(value.slice(4, 6), 16) / 255;
-  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return luminance > 0.64 ? "#0b1b2a" : "#ffffff";
+  const channel = (start: number) => {
+    const srgb = parseInt(value.slice(start, start + 2), 16) / 255;
+    return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
+  const contrastWhite = 1.05 / (luminance + 0.05);
+  const contrastInk = (luminance + 0.05) / (0.0106 + 0.05);
+  return contrastInk >= contrastWhite ? "#0b1b2a" : "#ffffff";
 }
 
 const SIZES = { xs: 23, sm: 29, md: 36, lg: 48, xl: 88 } as const;

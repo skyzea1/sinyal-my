@@ -200,7 +200,7 @@ export function PlanExplorer() {
               <strong>{state.maxPrice >= PRICE_CEIL ? "Any budget" : `Up to ${formatRM(state.maxPrice)}`}</strong>
               <span>per month</span>
             </div>
-            <input id="price-range" className="range-input" type="range" min={PRICE_FLOOR} max={PRICE_CEIL} step={5} value={state.maxPrice} onChange={(event) => update({ maxPrice: Number(event.target.value) })} />
+            <input id="price-range" className="range-input" type="range" min={PRICE_FLOOR} max={PRICE_CEIL} step={5} value={state.maxPrice} aria-label="Maximum monthly price" onChange={(event) => update({ maxPrice: Number(event.target.value) })} />
             <div className="range-labels"><span>{formatRM(PRICE_FLOOR)}</span><span>{formatRM(PRICE_CEIL)}+</span></div>
           </div>
 

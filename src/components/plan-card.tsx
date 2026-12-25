@@ -78,7 +78,7 @@ export function PlanCard({ plan }: { plan: Plan }) {
           className={`compare-toggle ${selected ? "is-selected" : ""}`.trim()}
           onClick={() => toggle(plan.id)}
           aria-pressed={selected}
-          aria-label={selected ? `Remove ${plan.name} from comparison` : `Add ${plan.name} to comparison`}
+          aria-label={selected ? `Added: remove ${plan.name} from comparison` : `Compare: add ${plan.name} to comparison`}
         >
           {selected ? <Check size={14} strokeWidth={2.6} aria-hidden="true" /> : <Plus size={14} strokeWidth={2.6} aria-hidden="true" />}
           {selected ? "Added" : "Compare"}
