@@ -1,0 +1,13 @@
+node_modules/
+out/
+.next/
+playwright-report/
+test-results/
+blob-report/
+*.tsbuildinfo
+.env*.local
+.DS_Store
+Thumbs.db
+coverage/
+screenshots/
+*.log
