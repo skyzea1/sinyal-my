@@ -164,7 +164,7 @@ export function filterAndSortPlans(plans: Plan[], filters: PlanFilters = {}): Pl
       const haystack = [
         plan.name, plan.tagline, plan.description, plan.dataSummary, plan.hotspotSummary,
         plan.callsSummary, plan.roamingSummary, plan.perks.join(" "), plan.bestFor.join(" "),
-        provider?.name ?? "", network?.name ?? "", CATEGORY_META[plan.category].label, plan.category,
+        provider?.name ?? "", provider?.id ?? "", plan.id, network?.name ?? "", network?.id ?? "", CATEGORY_META[plan.category].label, plan.category,
       ].join(" ").toLowerCase();
       if (!tokens.every((token) => haystack.includes(token))) return false;
     }

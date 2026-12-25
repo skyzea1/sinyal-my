@@ -92,7 +92,7 @@ test.describe("plan explorer", () => {
     await page.locator(".category-tabs button").filter({ hasText: "Prepaid" }).click();
     await expect(page).toHaveURL(/category=prepaid/);
     await expect(page.locator(".plan-card").first()).toBeVisible();
-    let categories = await page.locator(".plan-card").evaluateAll((cards) => cards.map((card) => card.getAttribute("data-category")));
+    const categories = await page.locator(".plan-card").evaluateAll((cards) => cards.map((card) => card.getAttribute("data-category")));
     expect(categories.every((category) => category === "prepaid")).toBe(true);
 
     await page.locator(".category-tabs button").filter({ hasText: "Fibre" }).click();

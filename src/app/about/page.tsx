@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CircleDollarSign, Info, Network, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CircleDollarSign, Info, Network, ShieldCheck } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { getCatalogStats } from "@/lib/catalog";
 import { githubUrl, siteUrl } from "@/lib/site";

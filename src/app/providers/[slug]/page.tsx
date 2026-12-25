@@ -7,11 +7,11 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { PlanCard } from "@/components/plan-card";
 import { ProviderMark } from "@/components/provider-mark";
 import {
-  catalog, effectivePrice, getNetwork, getPlansByProvider, getProvider, getProviderFromPrice, getProvidersByNetwork,
+  catalog, getNetwork, getPlansByProvider, getProvider, getProviderFromPrice, getProvidersByNetwork,
 } from "@/lib/catalog";
 import { formatRM } from "@/lib/format";
 import { siteUrl } from "@/lib/site";
-import { CATEGORIES, CATEGORY_META, type Category } from "@/lib/types";
+import { CATEGORIES, CATEGORY_META } from "@/lib/types";
 
 export const dynamicParams = false;
 

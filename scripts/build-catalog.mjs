@@ -38,7 +38,7 @@ function contractText(months) {
   return `${months}-month contract`;
 }
 
-function deriveUnlimited(dataGb, dataSummary, category) {
+function deriveUnlimited(dataGb, dataSummary) {
   if (typeof dataGb === "number") return false;
   const text = String(dataSummary ?? "");
   if (/not stated|not explicitly|not confirmed|cap not stated|no data cap/i.test(text)) return false;
@@ -54,7 +54,6 @@ function deriveDataShort(plan) {
     let short = `${gb}GB`;
     if (/bonus/i.test(summary)) short += " incl. bonus";
     else if ((/FUP|fair usage/i.test(summary)) && !/no fup/i.test(summary)) short += " FUP";
-    const hasThrottle = /FUP|fair usage|speeds? up to|at up to|at \d+Mbps/i.test(summary) && !/no fup/i.test(summary);
     const speedMatch = summary.match(/up to (\d+Mbps)/i) ?? summary.match(/at (\d+Mbps)/i);
     const fupContext = /FUP|fair usage/i.test(summary) && !/no fup/i.test(summary);
     if (speedMatch && (plan.category === "home5g" || (fupContext && /at (\d+Mbps)|speeds? up to/i.test(summary)) || /at (\d+Mbps)/i.test(summary))) short += ` · ${speedMatch[1]}`;
@@ -252,7 +251,7 @@ function normalizePlan(raw, sourceKind) {
   const contractMonths = raw.contractMonths === null || raw.contractMonths === undefined ? null : Number(raw.contractMonths);
   const dataGb = DATA_GB_OVERRIDES[id] ?? (typeof raw.dataGb === "number" && raw.dataGb > 0 ? raw.dataGb : null);
   const dataSummary = cleanText(raw.dataSummary) || "Not stated";
-  const derivedUnlimited = deriveUnlimited(dataGb, dataSummary, category);
+  const derivedUnlimited = deriveUnlimited(dataGb, dataSummary);
   const dataUnlimited = Object.prototype.hasOwnProperty.call(DATA_UNLIMITED_OVERRIDES, id) ? DATA_UNLIMITED_OVERRIDES[id] : derivedUnlimited;
   const networkId = category === "fibre" ? "fibre" : (raw.networkId && networkById.has(raw.networkId) ? raw.networkId : MOBILE_NETWORK_BY_PROVIDER[providerId] ?? "dnb-5g");
   const network = networkById.get(networkId);
