@@ -51,9 +51,8 @@ export function SiteHeader() {
       <div className="announcement">
         <div className="container">
           <span className="announcement-dot" aria-hidden="true" />
-          <span>Compare {catalog.plans.length} mobile, 5G home &amp; fibre plans from {catalog.providers.length} providers</span>
-          <span className="hide-mobile">·</span>
-          <span className="hide-mobile">Independently researched · reviewed {catalog.meta.updateLabel}</span>
+          <span className="announcement-long">Compare {catalog.plans.length} mobile, 5G home &amp; fibre plans from {catalog.providers.length} providers · Independently researched · reviewed {catalog.meta.updateLabel}</span>
+          <span className="announcement-short">{catalog.plans.length} plans · {catalog.providers.length} providers · reviewed {catalog.meta.updateLabel}</span>
           <Link href="/methodology/">How we research <ArrowUpRight size={12} aria-hidden="true" /></Link>
         </div>
       </div>

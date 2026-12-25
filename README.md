@@ -23,22 +23,28 @@ Sinyal turns scattered Malaysian telco plan pages into one clear, like-for-like 
 
 ### Product highlights
 
-- **Plan explorer** — category tabs, keyword search, provider checkboxes, monthly budget slider, contract preference, must-have filters (unlimited data, 5G, hotspot/Wi-Fi, roaming, calls), five sort modes and shareable URL query state.
+- **Reference-style dark UI** — centered blue-heading hero, search, quick links, five-card deal strip, category-tab plan showcase, browse tiles, gradient editors’ picks, network map, guides, author panel and a dark plan-detail page modeled on bestphoneplans.net.
+- **Plan explorer** — search bar, category pills, filter pills for provider, budget, contract, must-have feature and sort, active filter chips, 12-per-page pagination, shareable URL state and a persistent comparison tray.
 - **Compare up to three plans** — a persistent shortlist stored in the browser, a floating comparison tray, a shareable comparison link and a side-by-side table covering price, contract, data, hotspot, 5G access, calls, roaming, perks and source links.
 - **Provider profiles** — host network, brand type, consumer-friendly description, coverage note, highlights, official links and every catalogued plan grouped by category. The network map explains U Mobile ULTRA5G vs DNB 5G, plus MVNOs and fibre.
 - **Five editorial guides** — choosing a mobile plan, U Mobile ULTRA5G vs DNB, fibre vs 5G home internet, the real cost of a ‘free’ router, and a plain-English broadband glossary.
 - **Trust by design** — every plan links to its source, confidence is labelled, promo prices are shown next to standard prices, unconfirmed terms are flagged, and the methodology page explains normalisation and independence.
-- **Fast static site** — Next.js static export, self-hosted variable fonts, no remote images, no tracking cookies, responsive from 320px upward, reduced-motion support, keyboard-accessible controls and WCAG-focused automated checks.
+- **Fast static site** — Next.js static export, self-hosted Inter variable font, no remote images, no tracking cookies, responsive from 320px upward, reduced-motion support, keyboard-accessible controls and WCAG-focused automated checks.
 - **SEO & sharing** — per-page metadata, canonical URLs, Open Graph/Twitter cards, generated OG image, sitemap, robots rules, JSON-LD for plans, guides and providers.
+
+## Design
+
+Sinyal follows the dark-mode design language of [bestphoneplans.net](https://www.bestphoneplans.net/): a charcoal `#161616` canvas, `#18181b` panels, bright blue `#3b9eff` / `#0070d5` headings and CTAs, Inter typography, a centered search hero, a five-card deal strip, category tabs, dense four-column brand-bordered plan cards, pagination, gradient editorial pick and guide artwork, and reference-style plan detail pages with tabs and spec rows. Branding, copy, icons and compiled data are Sinyal’s own; no BestPhonePlans assets or copy are used.
 
 ## Screenshots (captured in the cloud Codespace)
 
 | | |
 | --- | --- |
 | ![Plan explorer filtered to fibre](docs/screenshots/plans-fibre-desktop.png) **Plan explorer — fibre** | ![Side-by-side comparison](docs/screenshots/compare-desktop.png) **Three-plan comparison** |
-| ![U Mobile provider profile](docs/screenshots/provider-desktop.png) **Provider profile & network context** | ![Mobile home page](docs/screenshots/home-mobile.png) **Mobile home** |
+| ![Plan detail page](docs/screenshots/plan-detail-desktop.png) **Plan detail — tabs, spec rows & buy box** | ![U Mobile provider profile](docs/screenshots/provider-desktop.png) **Provider profile & network context** |
+| ![Mobile home page](docs/screenshots/home-mobile.png) **Mobile home** | ![Guide article](docs/screenshots/guide-desktop.png) **Guide article** |
 
-More: [full desktop home](docs/screenshots/home-full-desktop.png) · [full mobile home](docs/screenshots/home-mobile-full.png) · [mobile explorer](docs/screenshots/plans-mobile.png) · [guide](docs/screenshots/guide-desktop.png) · [about](docs/screenshots/about-desktop.png) · [social preview](public/og.png)
+More: [full desktop home](docs/screenshots/home-full-desktop.png) · [full mobile home](docs/screenshots/home-mobile-full.png) · [mobile explorer](docs/screenshots/plans-mobile.png) · [about](docs/screenshots/about-desktop.png) · [social preview](public/og.png)
 
 ## Data and research
 
@@ -60,7 +66,7 @@ The supplied export is preserved at [`research/supplied-google-search-export.md`
 
 ## Cloud-first development
 
-All project setup, dependency installation, builds, Playwright browser runs, screenshots and tests for this launch were executed inside a **GitHub Codespace** — not on the local PC. GitHub Actions repeats the checks and deploys the site.
+All project setup, dependency installation, builds, Playwright browser runs, screenshots and tests are executed inside the **GitHub Codespace** — never on the local PC. During the redesign, the local project and research copies were removed and all remaining edits were made directly in the Codespace. GitHub Actions repeats the checks and deploys the site.
 
 ### The persistent sandbox
 
@@ -87,21 +93,15 @@ npm run dev -- --host 0.0.0.0                 # preview on forwarded port 3000
 npm run verify                                # lint, typecheck, data, unit, build, Playwright
 ```
 
-### Local development (optional; not required for this project)
+### No local runtime
 
-```bash
-npm ci
-npm run dev            # http://localhost:3000
-npm run verify         # full local quality gate
-npm run build          # production static export in out/ with /sinyal-my base path
-npm run build:test     # root-path build used by Playwright
-```
+Do not install dependencies, build, run scripts or launch browsers on the local PC for this project. Use the Codespace for development and GitHub Actions for CI and deployment; the Codespace is the persistent cloud sandbox and all commands above run there.
 
 ## GitHub Actions and merge flow
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| [`ci.yml`](.github/workflows/ci.yml) | Every pull request, push to `main`, manual | **Quality & unit tests:** `npm ci`, lint, typecheck, data validation, 26 unit tests, non-blocking source-health snapshot. **Playwright E2E & accessibility:** Chromium install, root-path build, 18 browser tests including hydration-error and axe checks. **Production build:** base-path build, export assertions, uploads `site-dist` artifact. |
+| [`ci.yml`](.github/workflows/ci.yml) | Every pull request, push to `main`, manual | **Quality & unit tests:** `npm ci`, lint, typecheck, data validation, 26 unit tests, non-blocking source-health snapshot. **Playwright E2E & accessibility:** Chromium install, root-path build, 20 browser tests including home showcase tabs, pagination, hydration-error and axe checks. **Production build:** base-path build, export assertions, uploads `site-dist` artifact. |
 | [`deploy.yml`](.github/workflows/deploy.yml) | CI completed successfully on `main`, manual dispatch | Downloads the CI `site-dist` artifact (or builds on manual dispatch), configures Pages, uploads the Pages artifact and deploys to the `github-pages` environment. |
 | [`live-smoke.yml`](.github/workflows/live-smoke.yml) | After a successful Pages deployment, weekly schedule, manual | Waits for the Pages CDN, then runs Chromium against the live URL: home/assets, mobile menu, fibre filter, add-to-compare, comparison persistence, sitemap, robots, favicon and OG image. |
 | [`source-health.yml`](.github/workflows/source-health.yml) | Monthly schedule and manual | Visits every official source URL in the catalog, distinguishes reachable / blocked-by-site / needs-review, uploads JSON + Markdown reports and opens or comments on a `source-health` issue. Reachability is not price verification. |
@@ -131,12 +131,12 @@ npm run build:test     # root-path build used by Playwright
 │   └── pw-summary.mjs      # Concise Playwright JSON failure summary
 ├── src/
 │   ├── app/                # App Router pages, metadata routes, CSS
-│   ├── components/         # Header, footer, explorer, plan cards, compare tray/table, guides
+│   ├── components/         # Header, footer, home showcase, explorer, plan cards, compare tray/table, guides
 │   ├── data/               # catalog.json, guides.ts, picks.ts
 │   └── lib/                # Types, catalog queries, filtering, compare, format, validation, guides
 ├── tests/
 │   ├── unit/               # Vitest — 26 tests
-│   ├── e2e/                # Playwright — 18 tests (desktop, mobile, accessibility)
+│   ├── e2e/                # Playwright — 20 tests (desktop, mobile, accessibility)
 │   └── live/               # Live GitHub Pages smoke tests
 ├── package.json / package-lock.json
 └── next.config.ts          # output: export, basePath /sinyal-my, trailingSlash
@@ -155,8 +155,8 @@ npm run build:test     # root-path build used by Playwright
 - **Cloud build:** Next.js static export generated **185 static pages** in the Codespace (home, explorer, compare, 146 plan detail pages, 21 provider profiles, 5 guides, 5 static info pages, metadata routes).
 - **Data validation:** 146 plans, 21 providers, 3 networks, 42 distinct plan source pages, 5 guides, 4 editors’ picks; zero errors; five intentional warnings (two fibre contract terms needing confirmation, three profile-only providers).
 - **Unit tests:** 26 passed.
-- **Playwright E2E:** 18 passed, 0 failed in the Codespace — home/discovery, search, filters/URL state, comparison workflow, plan detail, guides, provider directory, mobile layout, overflow checks and axe accessibility checks on home, explorer, compare, guide and provider pages.
-- **Visual review:** desktop home, fibre explorer, three-plan comparison, provider profile, guide, full home and mobile screenshots captured from the built export and inspected.
+- **Playwright E2E:** 20 passed, 0 failed in the Codespace — home showcase tabs, hero search, browse tiles, filter pills and URL state, 12-per-page pagination, comparison workflow, plan detail tabs/specs, guides, provider directory, mobile layout, overflow checks and axe accessibility checks on home, explorer, compare, guide and provider pages.
+- **Visual review:** redesigned desktop home, full home, fibre explorer, plan detail, three-plan comparison, provider profile, guide, OG image and mobile home screenshots captured from the built export in the Codespace and inspected against the reference design.
 - **Cloud CI/CD:** see the badge links above and the [Actions runs](https://github.com/skyzea1/sinyal-my/actions). The live smoke workflow verifies the deployed GitHub Pages URL after each successful deployment.
 
 ## Independence and disclaimer

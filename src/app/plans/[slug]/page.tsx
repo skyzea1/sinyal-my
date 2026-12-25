@@ -150,7 +150,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ slu
                 <ProviderMark provider={provider} size="lg" />
                 <Link href={`/providers/${provider.id}/`} className="provider-name">{provider.name}</Link>
                 <span className="detail-pill network-pill">{network?.shortName ?? "Plan"}</span>
-                <span className="detail-pill" style={{ background: category.softColor, color: category.color }}>{category.label}</span>
+                <span className={`detail-pill category-${plan.category}`}>{category.label}</span>
               </div>
               <h1>{plan.name}</h1>
               <p className="detail-tagline">{plan.tagline}</p>
@@ -187,9 +187,15 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ slu
 
       <section className="detail-body">
         <div className="container">
+          <nav className="detail-tabs" aria-label="Plan sections">
+            <a href="#overview" className="detail-tab is-active">Overview</a>
+            <a href="#what-you-get" className="detail-tab">Plan Details</a>
+            <a href="#why-stands-out" className="detail-tab">Highlights</a>
+            <a href="#before-sign-up" className="detail-tab">Before You Sign Up</a>
+          </nav>
           <div className="detail-content">
             <div className="detail-sections">
-              <section className="detail-section" aria-labelledby="what-you-get">
+              <section className="detail-section" id="overview" aria-labelledby="what-you-get">
                 <h2 id="what-you-get">What you get</h2>
                 <p>The numbers and terms that shape this plan, normalised so you can compare it fairly.</p>
                 <dl className="detail-spec-grid">
@@ -205,7 +211,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ slu
                 </dl>
               </section>
 
-              <section className="detail-section" aria-labelledby="why-stands-out">
+              <section className="detail-section" id="why-stands-out" aria-labelledby="why-stands-out">
                 <h2 id="why-stands-out">Why it stands out</h2>
                 <p>The extras and inclusions that make this option worth a closer look.</p>
                 <ul className="perk-list">
@@ -215,13 +221,13 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ slu
                 </ul>
               </section>
 
-              <section className="detail-section" aria-labelledby="before-sign-up">
+              <section className="detail-section" id="before-sign-up" aria-labelledby="before-sign-up">
                 <h2 id="before-sign-up">Before you sign up</h2>
                 <p>The fine print worth checking, especially if this is a promotional plan or a long contract.</p>
                 <ul className="fine-print-list">
                   {finePrint.map((line) => <li key={line}><Info size={15} aria-hidden="true" /><span>{line}</span></li>)}
                 </ul>
-                <div className="source-box">
+                <div className="source-box" id="source">
                   <div className="source-box-text">
                     <strong>Source &amp; confidence</strong>
                     Compiled from {provider.name}’s plan page, reviewed {reviewed}. {confidence.label}.
@@ -248,7 +254,7 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ slu
                 <p>{provider.tagline}</p>
                 <Link href={`/providers/${provider.id}/`} className="text-link" style={{ marginTop: 13 }}>Provider profile <ArrowUpRight size={14} aria-hidden="true" /></Link>
               </div>
-              <div className="aside-card" style={{ background: "var(--lime-soft)", borderColor: "#dbe9b5" }}>
+              <div className="aside-card aside-tip">
                 <h3><MapPin size={16} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px", marginRight: 5 }} />Check your address</h3>
                 <p>National network maps are a guide, not a promise. Confirm coverage or fibre serviceability at your exact home and workplace before you commit.</p>
               </div>

@@ -16,7 +16,7 @@ export function CompareButton({ planId, planName, tone = "dark" }: { planId: str
       className={`${base} ${look}`}
       onClick={() => toggle(planId)}
       aria-pressed={selected}
-      aria-label={selected ? `Added to compare: remove ${planName}` : `Add to compare: ${planName}`}
+      aria-label={selected ? `Added to Comparison: remove ${planName}` : `Add to Comparison: ${planName}`}
     >
       {selected ? <Check size={17} aria-hidden="true" /> : <Plus size={17} aria-hidden="true" />}
       {selected ? "Added to Comparison" : "Add to Comparison"}

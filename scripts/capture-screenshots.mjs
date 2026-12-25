@@ -38,16 +38,22 @@ try {
   await shot("home-full-desktop.png", { fullPage: true });
 
   await page.goto(`${baseURL}/plans/?category=fibre`, { waitUntil: "networkidle" });
-  await page.locator(".plan-card").first().waitFor();
+  await page.waitForFunction(() => document.querySelector(".explorer-tabs .category-tab.is-active")?.textContent?.includes("Fibre"));
+  await page.locator(".plan-card:visible").first().waitFor();
   await shot("plans-fibre-desktop.png");
 
+  await page.goto(`${baseURL}/plans/unifi-home-fibre-500mbps/`, { waitUntil: "networkidle" });
+  await page.locator(".detail-main-card").waitFor();
+  await shot("plan-detail-desktop.png");
+
   await page.goto(`${baseURL}/plans/?category=prepaid`, { waitUntil: "networkidle" });
-  await page.locator(".plan-card").first().waitFor();
-  const toggles = page.locator(".plan-card .compare-toggle");
+  await page.waitForFunction(() => document.querySelector(".explorer-tabs .category-tab.is-active")?.textContent?.includes("Prepaid"));
+  await page.locator(".plan-card:visible").first().waitFor();
+  const toggles = page.locator(".plan-card:visible .compare-toggle");
   const compareCount = Math.min(3, await toggles.count());
   for (let index = 0; index < compareCount; index += 1) await toggles.nth(index).click();
   await page.locator(".compare-bar a.btn").click();
-  await page.locator(".compare-table").waitFor();
+  await page.locator(".compare-table:visible").waitFor();
   await page.waitForTimeout(250);
   await shot("compare-desktop.png");
 
@@ -72,7 +78,8 @@ try {
   await mobilePage.screenshot({ path: path.join(outDir, "home-mobile-full.png"), type: "png", fullPage: true });
   console.log("captured docs/screenshots/home-mobile.png and home-mobile-full.png");
   await mobilePage.goto(`${baseURL}/plans/?category=prepaid`, { waitUntil: "networkidle" });
-  await mobilePage.locator(".plan-card").first().waitFor();
+  await mobilePage.waitForFunction(() => document.querySelector(".explorer-tabs .category-tab.is-active")?.textContent?.includes("Prepaid"));
+  await mobilePage.locator(".plan-card:visible").first().waitFor();
   await mobilePage.screenshot({ path: path.join(outDir, "plans-mobile.png"), type: "png" });
   console.log("captured docs/screenshots/plans-mobile.png");
   await mobile.close();

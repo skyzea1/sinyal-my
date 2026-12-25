@@ -6,7 +6,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, Info, RotateCcw, Search, Search
 import { PlanCard } from "./plan-card";
 import { editorPicks } from "@/data/picks";
 import {
-  catalog, effectivePrice, filterAndSortPlans, parseCategory, parseContract, parseFeatures, parseSort,
+  catalog, effectivePrice, filterAndSortPlans, parseCategory, parseContract, parseSort,
 } from "@/lib/catalog";
 import { formatRM } from "@/lib/format";
 import {
@@ -230,7 +230,7 @@ export function PlanExplorer() {
 
         {totalPages > 1 && (
           <nav className="pagination" aria-label="Plan pages">
-            <button type="button" className="page-btn page-arrow" onClick={() => goToPage(safePage - 1)} disabled={safePage === 1} aria-label="Previous page"><ChevronLeft size={16} aria-hidden="true" /> Prev</button>
+            <button type="button" className="page-btn page-arrow" onClick={() => goToPage(safePage - 1)} disabled={safePage === 1} aria-label="Previous page"><ChevronLeft size={16} aria-hidden="true" /> Previous</button>
             {getPageItems(safePage, totalPages).map((item, index) => item === "ellipsis" ? <span className="page-ellipsis" key={`ellipsis-${index}`}>…</span> : <button key={item} type="button" className={`page-btn ${item === safePage ? "is-active" : ""}`.trim()} aria-label={`Page ${item}`} aria-current={item === safePage ? "page" : undefined} onClick={() => goToPage(item)}>{item}</button>)}
             <button type="button" className="page-btn page-arrow" onClick={() => goToPage(safePage + 1)} disabled={safePage === totalPages} aria-label="Next page">Next <ChevronRight size={16} aria-hidden="true" /></button>
           </nav>

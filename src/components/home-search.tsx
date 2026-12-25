@@ -32,7 +32,7 @@ export function HomeSearch() {
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search plans, providers, or features..."
+          placeholder="Search plans, providers..."
           autoComplete="off"
         />
         <button type="submit" className="btn btn-blue">

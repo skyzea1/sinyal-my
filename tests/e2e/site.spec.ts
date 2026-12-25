@@ -2,38 +2,53 @@ import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 async function expectNoOverflow(page: Page) {
-  const metrics = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
+  const metrics = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
   expect(metrics.scrollWidth, JSON.stringify(metrics)).toBeLessThanOrEqual(metrics.clientWidth + 1);
 }
 
 async function seriousA11yViolations(page: Page) {
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-    .analyze();
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   return results.violations
     .filter((violation) => ["serious", "critical"].includes(violation.impact ?? ""))
     .map((violation) => ({ id: violation.id, impact: violation.impact, help: violation.help, targets: violation.nodes.slice(0, 4).map((node) => node.target) }));
 }
 
+async function waitForTotal(page: Page, expected: number) {
+  await expect(page.locator(".results-count:visible [data-results-total]")).toHaveText(String(expected));
+}
+
 test.describe("home and discovery", () => {
-  test("renders the complete home page without console errors", async ({ page }) => {
+  test("renders the complete reference-style home page without console errors", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/");
     await expect(page).toHaveTitle(/Sinyal/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Find the plan/i);
-    await expect(page.locator("a.category-card")).toHaveCount(4);
-    await expect(page.locator(".pick-card").first()).toBeVisible();
-    expect(await page.locator(".pick-card").count()).toBeGreaterThanOrEqual(3);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Compare Mobile, 5G Home/i);
+    await expect(page.locator(".deal-card")).toHaveCount(5);
+    await expect(page.locator(".home-showcase .category-tab")).toHaveCount(5);
+    await expect(page.locator(".home-showcase .plan-card:visible")).toHaveCount(8);
+    await expect(page.locator(".browse-tile")).toHaveCount(6);
+    await expect(page.locator(".pick-card")).toHaveCount(4);
+    await expect(page.locator(".network-card")).toHaveCount(3);
     expect(await page.locator(".provider-tile").count()).toBeGreaterThanOrEqual(10);
-    await expect(page.locator(".network-card")).toHaveCount(2);
-    await expect(page.locator(".guide-card").first()).toBeVisible();
+    await expect(page.locator(".guide-card")).toHaveCount(3);
+    await expect(page.locator(".author-panel")).toBeVisible();
     await expectNoOverflow(page);
     expect(errors).toEqual([]);
+  });
+
+  test("home showcase tabs filter the visible cards", async ({ page }) => {
+    await page.goto("/");
+    const showcase = page.locator(".home-showcase");
+    await showcase.locator(".category-tab").filter({ hasText: "Fibre" }).click();
+    await expect(showcase.locator(".plan-card:visible")).toHaveCount(8);
+    let categories = await showcase.locator(".plan-card:visible").evaluateAll((cards) => cards.map((card) => card.getAttribute("data-category")));
+    expect(categories.every((category) => category === "fibre")).toBe(true);
+    await showcase.locator(".category-tab").filter({ hasText: "Prepaid" }).click();
+    await expect(showcase.locator(".plan-card:visible")).toHaveCount(8);
+    categories = await showcase.locator(".plan-card:visible").evaluateAll((cards) => cards.map((card) => card.getAttribute("data-category")));
+    expect(categories.every((category) => category === "prepaid")).toBe(true);
   });
 
   test("hero search sends the query to the plan explorer", async ({ page }) => {
@@ -44,19 +59,21 @@ test.describe("home and discovery", () => {
     await expect(page).toHaveURL(/\/plans\/\?q=Yes/);
     await expect(page.locator(".active-chip:visible").filter({ hasText: "Yes 5G" })).toBeVisible();
     await expect(page.locator(".plan-card:visible").first()).toBeVisible();
-    const count = Number(await page.locator(".results-bar .results-count strong").innerText());
-    expect(count).toBeGreaterThan(0);
+    const total = Number(await page.locator(".results-count:visible [data-results-total]").innerText());
+    expect(total).toBeGreaterThan(0);
+    expect(await page.locator(".plan-card:visible").count()).toBeLessThanOrEqual(12);
   });
 
-  test("category card opens the explorer pre-filtered to fibre", async ({ page }) => {
+  test("browse tile opens the explorer pre-filtered to fibre", async ({ page }) => {
     await page.goto("/");
-    await page.locator("a.category-card").filter({ hasText: "Fibre broadband" }).click();
+    await page.locator("a.browse-tile").filter({ hasText: "Fibre broadband" }).click();
     await expect(page).toHaveURL(/category=fibre/);
-    await expect(page.locator(".category-tab.is-active:visible")).toContainText("Fibre");
+    await expect(page.locator(".explorer-tabs .category-tab.is-active:visible")).toContainText("Fibre");
     await expect(page.locator(".active-chip:visible").filter({ hasText: "Fibre broadband" })).toBeVisible();
     await expect(page.locator(".plan-card:visible").first()).toBeVisible();
+    await waitForTotal(page, 26);
     const categories = await page.locator(".plan-card:visible").evaluateAll((cards) => cards.map((card) => card.getAttribute("data-category")));
-    expect(categories.length).toBeGreaterThan(0);
+    expect(categories.length).toBe(12);
     expect(categories.every((category) => category === "fibre")).toBe(true);
   });
 
@@ -76,31 +93,38 @@ test.describe("home and discovery", () => {
 test.describe("plan explorer", () => {
   test("filters by provider and resets cleanly", async ({ page }) => {
     await page.goto("/plans/");
-    const allCount = await page.locator(".plan-card:visible").count();
-    expect(allCount).toBeGreaterThanOrEqual(70);
-    const uMobile = page.locator(".provider-options label").filter({ hasText: "U Mobile" }).locator("input");
-    await uMobile.check();
+    await waitForTotal(page, 146);
+    expect(await page.locator(".plan-card:visible").count()).toBe(12);
+    await page.getByLabel("Provider").selectOption("umobile");
     await expect(page).toHaveURL(/providers=umobile/);
+    await waitForTotal(page, 18);
+    await expect(page.locator(".active-chip:visible").filter({ hasText: "U Mobile" })).toBeVisible();
     const providers = await page.locator(".plan-card:visible").evaluateAll((cards) => cards.map((card) => card.getAttribute("data-provider")));
-    expect(providers.length).toBeGreaterThan(0);
+    expect(providers.length).toBe(12);
     expect(providers.every((provider) => provider === "umobile")).toBe(true);
-    await page.locator(".filter-panel .filter-clear").click();
-    await expect(page.locator(".plan-card:visible")).toHaveCount(allCount);
+    await expect(page.locator(".results-page-label")).toContainText("Page 1 of 2");
+    await page.locator(".filter-reset").click();
+    await waitForTotal(page, 146);
+    expect(await page.locator(".plan-card:visible").count()).toBe(12);
     await expect(page).not.toHaveURL(/providers=/);
   });
 
   test("applies category tabs, budget, sort and contract from the UI and URL", async ({ page }) => {
     await page.goto("/plans/");
-    await page.locator(".category-tabs button:visible").filter({ hasText: "Prepaid" }).click();
+    await waitForTotal(page, 146);
+    await page.locator(".explorer-tabs button:visible").filter({ hasText: "Prepaid" }).click();
     await expect(page).toHaveURL(/category=prepaid/);
-    await expect(page.locator(".plan-card:visible").first()).toBeVisible();
+    await waitForTotal(page, 50);
     const categories = await page.locator(".plan-card:visible").evaluateAll((cards) => cards.map((card) => card.getAttribute("data-category")));
+    expect(categories.length).toBe(12);
     expect(categories.every((category) => category === "prepaid")).toBe(true);
 
-    await page.locator(".category-tabs button:visible").filter({ hasText: "Fibre" }).click();
+    await page.locator(".explorer-tabs button:visible").filter({ hasText: "Fibre" }).click();
     await expect(page).toHaveURL(/category=fibre/);
-    await page.getByLabel("Maximum monthly price").fill("120");
+    await waitForTotal(page, 26);
+    await page.getByLabel("Budget").selectOption("120");
     await expect(page).toHaveURL(/max=120/);
+    await expect(page.locator(".active-chip:visible").filter({ hasText: "Up to RM120/mo" })).toBeVisible();
     await page.getByLabel("Sort by").selectOption("price-asc");
     await expect(page).toHaveURL(/sort=price-asc/);
     const prices = await page.locator(".plan-card:visible .plan-price .amount").allInnerTexts();
@@ -112,9 +136,30 @@ test.describe("plan explorer", () => {
     await page.goto("/plans/?category=prepaid&contract=no-contract");
     await expect(page.locator(".active-chip:visible").filter({ hasText: "No lock-in" })).toBeVisible();
     await expect(page.locator(".plan-card:visible").first()).toBeVisible();
-    const contractValues = await page.locator(".plan-card:visible .plan-spec").filter({ hasText: "Contract" }).locator(".plan-spec-value").allInnerTexts();
-    expect(contractValues.length).toBeGreaterThan(0);
-    expect(contractValues.every((value) => value === "No lock-in")).toBe(true);
+    const featureRows = await page.locator(".plan-card:visible").evaluateAll((cards) => cards.map((card) => [...card.querySelectorAll(".plan-feature")].map((item) => item.textContent?.trim() ?? "")));
+    expect(featureRows.length).toBeGreaterThan(0);
+    expect(featureRows.every((rows) => rows.some((text) => text.includes("Contract: No lock-in")))).toBe(true);
+  });
+
+  test("paginates twelve plans per page and preserves the filters", async ({ page }) => {
+    await page.goto("/plans/?category=fibre&sort=price-asc");
+    await expect(page.locator(".active-chip:visible").filter({ hasText: "Fibre broadband" })).toBeVisible();
+    await expect(page.locator(".results-page-label")).toContainText("Page 1 of 3");
+    await expect(page.locator(".plan-card:visible")).toHaveCount(12);
+    const firstPageName = (await page.locator(".plan-card:visible h3").first().innerText()).trim();
+    await page.getByRole("button", { name: "Page 2" }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(page.locator(".results-page-label")).toContainText("Page 2 of 3");
+    await expect(page.locator(".plan-card:visible")).toHaveCount(12);
+    const secondPageName = (await page.locator(".plan-card:visible h3").first().innerText()).trim();
+    expect(secondPageName).not.toBe(firstPageName);
+    await page.getByRole("button", { name: "Next page" }).click();
+    await expect(page).toHaveURL(/page=3/);
+    await expect(page.locator(".plan-card:visible")).toHaveCount(2);
+    await expect(page.getByRole("button", { name: "Next page" })).toBeDisabled();
+    await page.getByRole("button", { name: "Previous page" }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(page.locator(".active-chip:visible").filter({ hasText: "Fibre broadband" })).toBeVisible();
   });
 
   test("shows a helpful empty state and resets", async ({ page }) => {
@@ -123,6 +168,7 @@ test.describe("plan explorer", () => {
     await expect(page.locator(".empty-state:visible h3")).toContainText(/No plans match/i);
     await page.locator(".empty-state:visible button").click();
     await expect(page.locator(".plan-card:visible").first()).toBeVisible();
+    await waitForTotal(page, 146);
     await expect(page).not.toHaveURL(/q=/);
   });
 
@@ -131,12 +177,13 @@ test.describe("plan explorer", () => {
     page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/plans/?category=fibre&max=150&sort=price-asc");
-    await expect(page.locator(".category-tab.is-active:visible")).toContainText("Fibre");
+    await expect(page.locator(".explorer-tabs .category-tab.is-active:visible")).toContainText("Fibre");
+    await expect(page.locator(".active-chip:visible").filter({ hasText: "Fibre broadband" })).toBeVisible();
     await expect(page.locator(".plan-card:visible").first()).toBeVisible();
     const categories = await page.locator(".plan-card:visible").evaluateAll((cards) => cards.map((card) => card.getAttribute("data-category")));
     expect(categories.length).toBeGreaterThan(0);
     expect(categories.every((category) => category === "fibre")).toBe(true);
-    await page.goto("/compare/?ids=unifi-home-fibre-500mbps,time-fibre-home-600mbps".replace("unifi", "unifi"));
+    await page.goto("/compare/?ids=unifi-home-fibre-500mbps,time-fibre-home-600mbps");
     await expect(page.locator(".compare-table thead th.plan-col:visible")).toHaveCount(2);
     await page.waitForTimeout(300);
     expect(errors).toEqual([]);
@@ -145,6 +192,7 @@ test.describe("plan explorer", () => {
   test("explorer has no serious accessibility violations", async ({ page }) => {
     await page.goto("/plans/");
     await expect(page.locator(".plan-card:visible").first()).toBeVisible();
+    await waitForTotal(page, 146);
     expect(await seriousA11yViolations(page)).toEqual([]);
   });
 });
@@ -152,9 +200,10 @@ test.describe("plan explorer", () => {
 test.describe("comparison workflow", () => {
   test("adds up to three plans, blocks a fourth, persists across reload and removes/clears on compare page", async ({ page }) => {
     await page.goto("/plans/?category=prepaid");
+    await expect(page.locator(".active-chip:visible").filter({ hasText: "Prepaid plans" })).toBeVisible();
     const cards = page.locator(".plan-card:visible");
     await expect(cards.first()).toBeVisible();
-    expect(await cards.count()).toBeGreaterThanOrEqual(4);
+    expect(await cards.count()).toBe(12);
     const names: string[] = [];
     for (let index = 0; index < 3; index += 1) names.push((await cards.nth(index).locator("h3").innerText()).trim());
 
@@ -195,6 +244,7 @@ test.describe("comparison workflow", () => {
     await page.getByRole("link", { name: "Add another plan" }).click();
     await expect(page).toHaveURL(/\/plans\/$/);
     await expect(page.locator(".plan-card:visible").first()).toBeVisible();
+    await waitForTotal(page, 146);
     await page.locator(".plan-card:visible .compare-toggle[aria-pressed='false']").first().click();
     await expect(page.locator(".compare-bar")).toContainText("2 of 3 selected");
     await page.locator(".compare-bar a.btn").click();
@@ -203,6 +253,7 @@ test.describe("comparison workflow", () => {
 
   test("compare page has no serious accessibility violations", async ({ page }) => {
     await page.goto("/plans/?category=prepaid");
+    await expect(page.locator(".active-chip:visible").filter({ hasText: "Prepaid plans" })).toBeVisible();
     const cards = page.locator(".plan-card:visible");
     await expect(cards.first()).toBeVisible();
     await cards.nth(0).locator(".compare-toggle").click();
@@ -216,16 +267,19 @@ test.describe("comparison workflow", () => {
 test.describe("details and editorial", () => {
   test("plan detail explains specs, fine print, source and adds to compare", async ({ page }) => {
     await page.goto("/plans/?category=fibre");
+    await expect(page.locator(".active-chip:visible").filter({ hasText: "Fibre broadband" })).toBeVisible();
     const first = page.locator(".plan-card:visible").first();
     await expect(first).toBeVisible();
     const name = (await first.locator("h3").innerText()).trim();
     await first.locator(".plan-view").click();
     await expect(page).toHaveURL(/\/plans\/[a-z0-9-]+\/$/);
     await expect(page.locator(".detail-main-card h1")).toHaveText(name);
+    await expect(page.locator(".detail-tabs")).toBeVisible();
     await expect(page.getByRole("heading", { name: "What you get" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Before you sign up" })).toBeVisible();
+    expect(await page.locator(".detail-spec").count()).toBeGreaterThanOrEqual(6);
     await expect(page.locator(".buy-source a")).toHaveAttribute("href", /^https:\/\//);
-    await page.locator(".detail-buy-box").getByRole("button", { name: /Add to compare/ }).click();
+    await page.locator(".detail-buy-box").getByRole("button", { name: /Add to Comparison/ }).click();
     await expect(page.locator(".compare-bar")).toContainText("1 of 3 selected");
     await expectNoOverflow(page);
   });
@@ -281,12 +335,16 @@ test.describe("mobile experience", () => {
     await expect(page.locator("#mobile-menu")).toBeVisible();
     await page.locator("#mobile-menu").getByRole("link", { name: "All plans" }).click();
     await expect(page).toHaveURL(/\/plans\/$/);
+    await waitForTotal(page, 146);
     await expect(page.locator(".plan-card:visible").first()).toBeVisible();
     await expectNoOverflow(page);
-    await page.locator(".filters-toggle").click();
-    await expect(page.locator("#plan-filters")).toBeVisible();
-    await page.locator(".filters-done").click();
-    await expect(page.locator("#plan-filters")).toBeHidden();
+    await page.getByLabel("Provider").selectOption("umobile");
+    await expect(page).toHaveURL(/providers=umobile/);
+    await waitForTotal(page, 18);
+    await expect(page.locator(".active-chip:visible").filter({ hasText: "U Mobile" })).toBeVisible();
+    await expectNoOverflow(page);
+    await page.locator(".filter-reset").click();
+    await waitForTotal(page, 146);
 
     const cards = page.locator(".plan-card:visible");
     await cards.nth(0).locator(".compare-toggle").click();
