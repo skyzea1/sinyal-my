@@ -51,9 +51,9 @@ export function SiteHeader() {
       <div className="announcement">
         <div className="container">
           <span className="announcement-dot" aria-hidden="true" />
-          <span>Independent Malaysian plan comparison</span>
+          <span>Compare {catalog.plans.length} mobile, 5G home &amp; fibre plans from {catalog.providers.length} providers</span>
           <span className="hide-mobile">·</span>
-          <span className="hide-mobile">Prices reviewed {catalog.meta.updateLabel}</span>
+          <span className="hide-mobile">Independently researched · reviewed {catalog.meta.updateLabel}</span>
           <Link href="/methodology/">How we research <ArrowUpRight size={12} aria-hidden="true" /></Link>
         </div>
       </div>
@@ -74,7 +74,7 @@ export function SiteHeader() {
               <span className="sr-only">{items.length > 0 ? `${items.length} plans in your shortlist` : "plans in your shortlist"}</span>
             </Link>
             <Link href="/plans/" className="btn btn-primary btn-sm">
-              Find a plan <ArrowRight size={15} aria-hidden="true" />
+              Compare Plans <ArrowRight size={15} aria-hidden="true" />
             </Link>
             <button type="button" className="mobile-toggle" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen((value) => !value)}>
               {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
@@ -97,7 +97,7 @@ export function SiteHeader() {
         </div>
         <div className="mobile-menu-actions">
           <Link href="/compare/" className="btn btn-outline btn-block" onClick={() => setOpen(false)}><Scale size={16} aria-hidden="true" /> Compare {items.length > 0 ? `(${items.length})` : ""}</Link>
-          <Link href="/plans/" className="btn btn-primary btn-block" onClick={() => setOpen(false)}>Find a plan <ArrowRight size={15} aria-hidden="true" /></Link>
+          <Link href="/plans/" className="btn btn-primary btn-block" onClick={() => setOpen(false)}>Compare Plans <ArrowRight size={15} aria-hidden="true" /></Link>
         </div>
       </div>
     </div>

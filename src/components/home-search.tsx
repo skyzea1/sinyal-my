@@ -3,13 +3,13 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 
-const TRENDING = [
+const QUICK_LINKS = [
+  { label: "Best Prepaid Plans", href: "/plans/?category=prepaid&sort=recommended" },
+  { label: "Best 5G Home Plans", href: "/plans/?category=home5g&sort=recommended" },
+  { label: "Best Fibre Plans", href: "/plans/?category=fibre&sort=recommended" },
   { label: "Under RM30", href: "/plans/?max=30&sort=price-asc" },
-  { label: "Unlimited data", href: "/plans/?features=unlimited" },
-  { label: "No lock-in", href: "/plans/?contract=no-contract" },
-  { label: "1Gbps fibre", href: "/plans/?category=fibre&q=1Gbps" },
 ];
 
 export function HomeSearch() {
@@ -23,25 +23,24 @@ export function HomeSearch() {
   };
 
   return (
-    <div>
+    <div className="hero-search-wrap">
       <form className="hero-search" role="search" onSubmit={onSubmit}>
-        <Search className="hero-search-icon" size={19} aria-hidden="true" />
+        <Search className="hero-search-icon" size={18} aria-hidden="true" />
         <label htmlFor="hero-plan-search" className="sr-only">Search mobile and broadband plans</label>
         <input
           id="hero-plan-search"
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Try “Yes 5G”, “unlimited”, or “1Gbps fibre”"
+          placeholder="Search plans, providers, or features..."
           autoComplete="off"
         />
-        <button type="submit" className="btn btn-primary">
-          Search plans <ArrowRight size={16} aria-hidden="true" />
+        <button type="submit" className="btn btn-blue">
+          Search
         </button>
       </form>
       <div className="hero-trends">
-        <span className="hero-trends-label">Popular right now</span>
-        {TRENDING.map((item) => (
+        {QUICK_LINKS.map((item) => (
           <Link key={item.href} href={item.href} className="hero-trend">{item.label}</Link>
         ))}
       </div>

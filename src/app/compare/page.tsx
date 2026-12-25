@@ -18,7 +18,7 @@ export default function ComparePage() {
         <div className="container">
           <Breadcrumbs items={[{ label: "Compare" }]} />
           <span className="eyebrow">Your shortlist</span>
-          <h1>Side by side. <span className="serif-accent">No guesswork.</span></h1>
+          <h1>Compare Plans Side by Side</h1>
           <p className="lede">A clear, like-for-like view of up to three plans. See what you gain, what you give up and which detail is still unconfirmed before you sign up.</p>
         </div>
       </section>

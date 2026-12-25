@@ -19,7 +19,7 @@ export function CompareButton({ planId, planName, tone = "dark" }: { planId: str
       aria-label={selected ? `Added to compare: remove ${planName}` : `Add to compare: ${planName}`}
     >
       {selected ? <Check size={17} aria-hidden="true" /> : <Plus size={17} aria-hidden="true" />}
-      {selected ? "Added to compare" : "Add to compare"}
+      {selected ? "Added to Comparison" : "Add to Comparison"}
     </button>
   );
 }

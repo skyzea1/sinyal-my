@@ -21,8 +21,8 @@ export default function PlansPage() {
           <Breadcrumbs items={[{ label: "All plans" }]} />
           <div className="page-hero-row">
             <div>
-              <span className="eyebrow">Plan explorer</span>
-              <h1>Find your next plan. <span className="serif-accent">No guesswork.</span></h1>
+              <span className="eyebrow">Compare plans</span>
+              <h1>Compare Mobile, 5G Home &amp; Fibre Plans</h1>
               <p className="lede">Every mobile, 5G home and fibre plan we track, in one place. Filter by what matters to you, then put up to three options side by side.</p>
             </div>
             <span className="page-hero-note"><CalendarCheck size={14} aria-hidden="true" /> {catalog.plans.length} plans · reviewed {catalog.meta.updateLabel}</span>

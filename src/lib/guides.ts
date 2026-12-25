@@ -35,12 +35,12 @@ export interface Guide {
 export const allGuides = guides as Guide[];
 
 export const GUIDE_TONES: Record<GuideTone, { bg: string; ink: string }> = {
-  lime: { bg: "#e5f3c1", ink: "#2f4810" },
-  sky: { bg: "#d5ecff", ink: "#173f5b" },
-  coral: { bg: "#ffe0d4", ink: "#6c2e1a" },
-  violet: { bg: "#e8e2ff", ink: "#3a2c94" },
-  mint: { bg: "#d6f2e7", ink: "#124b3d" },
-  amber: { bg: "#ffedc7", ink: "#644407" },
+  lime: { bg: "linear-gradient(135deg, #0057b8 0%, #0070d5 48%, #38bdf8 100%)", ink: "#ffffff" },
+  sky: { bg: "linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #38bdf8 100%)", ink: "#ffffff" },
+  coral: { bg: "linear-gradient(135deg, #881337 0%, #e11d48 50%, #fb923c 100%)", ink: "#ffffff" },
+  violet: { bg: "linear-gradient(135deg, #3b0764 0%, #7c3aed 52%, #d946ef 100%)", ink: "#ffffff" },
+  mint: { bg: "linear-gradient(135deg, #064e3b 0%, #0d9488 52%, #0ea5e9 100%)", ink: "#ffffff" },
+  amber: { bg: "linear-gradient(135deg, #78350f 0%, #ea580c 52%, #f59e0b 100%)", ink: "#ffffff" },
 };
 
 export function headingId(text: string): string {

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/plus-jakarta-sans";
-import "@fontsource-variable/fraunces";
+import "@fontsource-variable/inter";
 import "./globals.css";
 import "./inner.css";
 import { SiteHeader } from "@/components/site-header";
@@ -43,8 +42,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0b1b2a",
-  colorScheme: "light",
+  themeColor: "#161616",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
