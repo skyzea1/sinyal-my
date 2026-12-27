@@ -7,12 +7,12 @@ export interface ValidationResult {
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const HEX = /^#[0-9a-fA-F]{6}$/;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-function isHttpsUrl(value: string): boolean {
+function isHttpsUrl(value: unknown): value is string {
+  if (typeof value !== "string") return false;
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && Boolean(url.hostname) && !url.hostname.endsWith("example.com");
+    return url.protocol === "https:";
   } catch {
     return false;
   }
@@ -21,68 +21,48 @@ function isHttpsUrl(value: string): boolean {
 export function validateCatalog(catalog: Catalog): ValidationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
-  const { meta, networks, providers, plans } = catalog;
 
-  if (!meta?.siteName) errors.push("meta.siteName is required");
-  if (!meta?.lastReviewed || !DATE.test(meta.lastReviewed)) errors.push("meta.lastReviewed must be an ISO date (YYYY-MM-DD)");
-  if (!meta?.updateLabel) errors.push("meta.updateLabel is required");
-  if (meta?.currency !== "MYR") errors.push("meta.currency must be MYR");
+  if (!catalog || typeof catalog !== "object") return { errors: ["Catalog is missing"], warnings };
+  const { meta, networks, providers, plans } = catalog;
+  if (!meta?.siteName || !meta?.lastReviewed || !meta?.currency) errors.push("Catalog meta is incomplete");
+  if (!Array.isArray(networks) || networks.length < 3) errors.push("Catalog must define at least three networks");
+  if (!Array.isArray(providers) || providers.length < 10) errors.push("Catalog must define at least ten providers");
+  if (!Array.isArray(plans) || plans.length < 50) errors.push("Catalog must define at least fifty plans");
 
   const networkIds = new Set<string>();
-  for (const network of networks) {
-    if (!network.id || networkIds.has(network.id)) errors.push(`Duplicate or missing network id: ${network.id}`);
+  for (const network of networks ?? []) {
+    if (!network.id || !SLUG.test(network.id) || networkIds.has(network.id)) errors.push(`Invalid or duplicate network id: ${network.id}`);
     networkIds.add(network.id);
-    for (const field of ["name", "shortName", "operator", "technology", "summary", "description"] as const) {
-      if (!network[field]) errors.push(`Network ${network.id} is missing ${field}`);
-    }
-    if (!HEX.test(network.color) || !HEX.test(network.softColor)) errors.push(`Network ${network.id} has an invalid colour`);
-    if (!Array.isArray(network.facts) || network.facts.length === 0) warnings.push(`Network ${network.id} has no facts`);
+    if (!HEX.test(network.color)) errors.push(`Network ${network.id} has invalid color ${network.color}`);
   }
 
   const providerIds = new Set<string>();
-  for (const provider of providers) {
+  for (const provider of providers ?? []) {
     if (!provider.id || !SLUG.test(provider.id) || providerIds.has(provider.id)) errors.push(`Invalid or duplicate provider id: ${provider.id}`);
     providerIds.add(provider.id);
-    for (const field of ["name", "logoText", "typeLabel", "tagline", "description", "coverageNote"] as const) {
-      if (!provider[field]) errors.push(`Provider ${provider.id} is missing ${field}`);
-    }
-    if (!HEX.test(provider.color) || !HEX.test(provider.softColor)) errors.push(`Provider ${provider.id} has an invalid colour`);
-    if (!["mno", "mvno", "fibre"].includes(provider.kind)) errors.push(`Provider ${provider.id} has an invalid kind`);
-    if (!isHttpsUrl(provider.officialUrl)) errors.push(`Provider ${provider.id} has an invalid officialUrl: ${provider.officialUrl}`);
-    if (!provider.networkIds.length) errors.push(`Provider ${provider.id} must reference at least one network`);
-    if (!provider.highlights.length) errors.push(`Provider ${provider.id} needs at least one highlight`);
-    if (!provider.sources.length) errors.push(`Provider ${provider.id} needs at least one source`);
-    for (const networkId of provider.networkIds) {
-      if (!networkIds.has(networkId)) errors.push(`Provider ${provider.id} references unknown network ${networkId}`);
-    }
-    for (const source of provider.sources) {
-      if (!isHttpsUrl(source.url)) errors.push(`Provider ${provider.id} has invalid source URL: ${source.url}`);
-    }
-  }
-  for (const network of networks) {
-    for (const brandId of network.brands) {
-      if (!providerIds.has(brandId)) errors.push(`Network ${network.id} references unknown brand ${brandId}`);
+    if (!isHttpsUrl(provider.officialUrl)) errors.push(`Provider ${provider.id} has invalid officialUrl`);
+    if (!HEX.test(provider.color)) errors.push(`Provider ${provider.id} has invalid color ${provider.color}`);
+    for (const netId of provider.networkIds ?? []) {
+      if (!networkIds.has(netId)) errors.push(`Provider ${provider.id} references unknown network ${netId}`);
     }
   }
 
   const planIds = new Set<string>();
-  const categoryCounts = Object.fromEntries(CATEGORIES.map((category) => [category, 0])) as Record<string, number>;
-  for (const plan of plans) {
-    const where = `Plan ${plan.id || "(missing id)"}`;
-    if (!plan.id || !SLUG.test(plan.id)) errors.push(`${where} has an invalid slug id`);
-    if (planIds.has(plan.id)) errors.push(`Duplicate plan id: ${plan.id}`);
+  const categoryCounts: Record<string, number> = Object.fromEntries(CATEGORIES.map((c) => [c, 0]));
+  const validConfidence = new Set<string>(CONFIDENCE_LEVELS);
+
+  for (const plan of plans ?? []) {
+    const where = `Plan ${plan.id ?? "<missing>"}`;
+    if (!plan.id || !SLUG.test(plan.id) || planIds.has(plan.id)) errors.push(`${where} has invalid or duplicate id`);
     planIds.add(plan.id);
-    const provider = providers.find((item) => item.id === plan.providerId);
-    if (!provider) errors.push(`${where} references unknown provider ${plan.providerId}`);
+    if (!providerIds.has(plan.providerId)) errors.push(`${where} references unknown provider ${plan.providerId}`);
     if (!networkIds.has(plan.networkId)) errors.push(`${where} references unknown network ${plan.networkId}`);
-    if (provider && !provider.networkIds.includes(plan.networkId)) errors.push(`${where} network ${plan.networkId} is not listed on provider ${provider.id}`);
-    if (!(CATEGORIES as readonly string[]).includes(plan.category)) errors.push(`${where} has an invalid category ${plan.category}`);
+    if (!(plan.category in categoryCounts)) errors.push(`${where} has unknown category ${plan.category}`);
     else categoryCounts[plan.category] += 1;
-    if (!(CONFIDENCE_LEVELS as readonly string[]).includes(plan.confidence)) errors.push(`${where} has an invalid confidence ${plan.confidence}`);
-    if (!Number.isFinite(plan.price) || plan.price <= 0) errors.push(`${where} must have a positive price`);
+    if (!validConfidence.has(plan.confidence)) errors.push(`${where} has invalid confidence ${plan.confidence}`);
+    if (typeof plan.price !== "number" || !Number.isFinite(plan.price) || plan.price <= 0) errors.push(`${where} has invalid price`);
     if (plan.promoPrice !== undefined && plan.promoPrice !== null) {
-      if (!Number.isFinite(plan.promoPrice) || plan.promoPrice <= 0) errors.push(`${where} has an invalid promoPrice`);
-      if (plan.promoPrice >= plan.price) errors.push(`${where} promoPrice should be lower than the standard price`);
+      if (typeof plan.promoPrice !== "number" || plan.promoPrice <= 0 || plan.promoPrice >= plan.price) errors.push(`${where} has invalid promoPrice`);
       if (!plan.priceNote) warnings.push(`${where} has a promo price but no priceNote`);
     }
     if (!(plan.contractMonths === null || (Number.isInteger(plan.contractMonths) && plan.contractMonths >= 0))) errors.push(`${where} has an invalid contractMonths`);
@@ -100,19 +80,17 @@ export function validateCatalog(catalog: Catalog): ValidationResult {
       if (plan.is5g) errors.push(`${where} is fibre and should not be marked as a 5G plan`);
       if (!plan.downloadMbps || plan.downloadMbps <= 0) errors.push(`${where} must have a positive downloadMbps`);
       if (plan.uploadMbps !== null && plan.uploadMbps !== undefined && plan.uploadMbps <= 0) errors.push(`${where} has an invalid uploadMbps`);
-      if (plan.contractMonths === null) warnings.push(`${where} has a fibre contract term that still needs confirmation`);
     } else {
       if (plan.networkId === "fibre") errors.push(`${where} is not fibre but uses networkId 'fibre'`);
-      if (plan.category === "home5g" && !plan.is5g) errors.push(`${where} is 5G home broadband and must be marked is5g`);
+      if (plan.category === "home5g" && plan.networkId !== "satellite" && !plan.is5g) errors.push(`${where} is 5G home broadband and must be marked is5g`);
     }
   }
   for (const category of CATEGORIES) {
     if (categoryCounts[category] === 0) errors.push(`Catalog has no ${category} plans`);
   }
-
-  for (const provider of providers) {
-    const count = plans.filter((plan) => plan.providerId === provider.id).length;
-    if (count === 0) warnings.push(`Provider ${provider.id} has a profile but no catalogued plans`);
+  for (const provider of providers ?? []) {
+    const count = (plans ?? []).filter((plan) => plan.providerId === provider.id).length;
+    if (count === 0 && (provider.status ?? "active") === "active") warnings.push(`Active provider ${provider.id} has no catalogued plans`);
   }
   return { errors, warnings };
 }

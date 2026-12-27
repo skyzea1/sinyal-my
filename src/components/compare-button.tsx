@@ -1,25 +1,21 @@
 "use client";
 
-import { Check, Plus } from "lucide-react";
+import { Check, PlusCircle } from "lucide-react";
 import { useCompare } from "./compare-provider";
 
-export function CompareButton({ planId, planName, tone = "dark" }: { planId: string; planName: string; tone?: "dark" | "light" }) {
+export function CompareButton({ planId, planName, variant = "card" }: { planId: string; planName: string; variant?: "card" | "primary" | "compact" }) {
   const { isSelected, toggle } = useCompare();
   const selected = isSelected(planId);
-  const base = tone === "dark" ? "btn btn-block" : "btn btn-outline btn-block";
-  const look = selected
-    ? tone === "dark" ? "btn-outline-light" : "btn-primary"
-    : tone === "dark" ? "btn-lime" : "btn-primary";
   return (
     <button
       type="button"
-      className={`${base} ${look}`}
+      className={`compare-toggle is-${variant}${selected ? " is-selected" : ""}`}
       onClick={() => toggle(planId)}
       aria-pressed={selected}
-      aria-label={selected ? `Added to Comparison: remove ${planName}` : `Add to Comparison: ${planName}`}
+      aria-label={selected ? `Remove ${planName} from comparison` : `Add ${planName} to comparison`}
     >
-      {selected ? <Check size={17} aria-hidden="true" /> : <Plus size={17} aria-hidden="true" />}
-      {selected ? "Added to Comparison" : "Add to Comparison"}
+      {selected ? <Check size={15} aria-hidden="true" /> : <PlusCircle size={15} aria-hidden="true" />}
+      <span>{selected ? "In Comparison" : "Add to Comparison"}</span>
     </button>
   );
 }

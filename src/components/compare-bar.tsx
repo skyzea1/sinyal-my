@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, X } from "lucide-react";
 import { useCompare } from "./compare-provider";
-import { ProviderMark } from "./provider-mark";
+import { MAX_COMPARE } from "@/lib/compare";
 import { getPlanById, getProvider } from "@/lib/catalog";
 
 export function CompareBar() {
@@ -19,8 +19,8 @@ export function CompareBar() {
       {items.length > 0 && (
         <section className="compare-bar" aria-label="Plan comparison tray">
           <div className="compare-bar-label">
-            <strong>Your shortlist</strong>
-            <span>{items.length} of 3 selected</span>
+            <strong>Compare shortlist</strong>
+            <span>{items.length} of {MAX_COMPARE} selected</span>
           </div>
           <div className="compare-bar-items">
             {items.map((id) => {
@@ -29,7 +29,7 @@ export function CompareBar() {
               const provider = getProvider(plan.providerId);
               return (
                 <span className="compare-chip" key={id}>
-                  {provider && <ProviderMark provider={provider} size="xs" />}
+                  {provider && <span className="compare-chip-dot" style={{ background: provider.color }} aria-hidden="true" />}
                   <span className="compare-chip-name">{plan.name}</span>
                   <button type="button" onClick={() => remove(id)} aria-label={`Remove ${plan.name} from comparison`}>
                     <X size={12} aria-hidden="true" />
@@ -40,8 +40,8 @@ export function CompareBar() {
           </div>
           <div className="compare-bar-actions">
             <button type="button" className="compare-clear" onClick={clear}>Clear</button>
-            <Link href={`/compare/?ids=${items.join(",")}`} className="btn btn-lime">
-              Compare {items.length === 1 ? "plan" : `${items.length} plans`} <ArrowRight size={15} aria-hidden="true" />
+            <Link href={`/compare/?ids=${items.join(",")}`} className="btn btn-primary btn-sm">
+              Compare {items.length === 1 ? "plan" : `${items.length} plans`} <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
         </section>

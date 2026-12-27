@@ -1,101 +1,225 @@
-"use client";
-
-import type { CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Check, Plus, X } from "lucide-react";
-import { ProviderMark } from "./provider-mark";
-import { useCompare } from "./compare-provider";
+import type { CSSProperties } from "react";
+import { ArrowRight, Check, Globe, Phone, Radio, Router, ShieldCheck, Smartphone, Wifi, X } from "lucide-react";
+import type { Plan } from "@/lib/types";
 import { effectivePrice, getNetwork, getProvider, hasPromo } from "@/lib/catalog";
-import { providerAccent } from "@/lib/brand";
-import { formatContract, formatRM, formatSpeed } from "@/lib/format";
-import { CATEGORY_META, type Plan } from "@/lib/types";
+import { formatContract, formatRM, formatSpeed, withTax } from "@/lib/format";
+import { ProviderLogo } from "./provider-mark";
+import { CompareButton } from "./compare-button";
 
-export function PlanCard({ plan }: { plan: Plan }) {
-  const { isSelected, toggle } = useCompare();
+interface PlanCardProps {
+  plan: Plan;
+  includeSst?: boolean;
+}
+
+export function PlanCard({ plan, includeSst = false }: PlanCardProps) {
   const provider = getProvider(plan.providerId);
   const network = getNetwork(plan.networkId);
-  if (!provider) return null;
-
-  const category = CATEGORY_META[plan.category];
-  const selected = isSelected(plan.id);
-  const price = effectivePrice(plan);
   const promo = hasPromo(plan);
-  const isFibre = plan.category === "fibre";
-  const accent = providerAccent(provider);
-  const dataHeadline = isFibre ? formatSpeed(plan.downloadMbps) : (plan.dataShort ?? plan.dataSummary);
-  const dataSub = isFibre
-    ? (plan.uploadMbps ? `${formatSpeed(plan.uploadMbps)} upload speed` : "Upload speed not published")
-    : (plan.dataUnlimited ? "Unlimited data allowance" : "High-speed data allowance");
-  const features = [
-    { label: `${isFibre ? "Home Wi-Fi" : "Hotspot"}: ${plan.hotspotShort ?? plan.hotspotSummary}`, ok: plan.hotspotIncluded },
-    { label: `Calls: ${plan.callsShort ?? plan.callsSummary}`, ok: plan.callsIncluded },
-    { label: `Contract: ${formatContract(plan.contractMonths)}`, ok: plan.contractMonths !== null },
-    { label: isFibre ? "Fibre broadband" : (plan.is5g ? "5G network included" : "5G not confirmed"), ok: isFibre || plan.is5g },
-    { label: plan.roamingIncluded ? "Roaming included" : "Roaming not included", ok: plan.roamingIncluded },
-  ];
+  const rawPrice = effectivePrice(plan);
+  const displayPrice = withTax(rawPrice, plan.sstIncluded, includeSst);
+  const displayStandard = withTax(plan.price, plan.sstIncluded, includeSst);
+  const savings = promo ? Math.round(plan.price - rawPrice) : 0;
+  const brandColor = provider?.color ?? "#3b9eff";
+  const isAnnual = plan.billingCycle === "annual" && typeof plan.annualPrice === "number";
+  const isSatellite = plan.networkId === "satellite";
+
+  const badgeLabel = plan.category === "fibre"
+    ? "FIBRE"
+    : isSatellite
+      ? "SATELLITE"
+      : plan.category === "home5g"
+        ? "5G HOME"
+        : isAnnual
+          ? "365-DAY"
+          : plan.category.toUpperCase();
+
+  const taxLabel = plan.sstIncluded
+    ? "incl. tax"
+    : includeSst
+      ? "incl. 6% SST"
+      : "+ 6% SST";
+
+  const dataHeadline = plan.category === "fibre"
+    ? formatSpeed(plan.downloadMbps)
+    : isAnnual && !plan.dataGb
+      ? "365-Day SIM"
+      : plan.dataUnlimited
+        ? "Unlimited"
+        : plan.dataShort ?? "Check data";
+
+  const dataSub = plan.category === "fibre"
+    ? (plan.uploadMbps ? `${formatSpeed(plan.uploadMbps)} upload · unlimited data` : "Unlimited fibre data")
+    : isAnnual
+      ? (plan.dataGb ? `${plan.dataGb}GB annual · RM${plan.annualPrice}/year` : `RM${plan.annualPrice}/year validity pass`)
+      : (plan.fupSummary ?? (plan.dataUnlimited ? "High-speed data" : "High-speed monthly quota"));
 
   return (
     <article
-      className={`plan-card ${selected ? "is-selected" : ""}`.trim()}
-      style={{ "--accent": accent } as CSSProperties}
-      data-plan-id={plan.id}
+      className="plan-card"
       data-category={plan.category}
-      data-provider={plan.providerId}
+      data-plan-id={plan.id}
+      style={{ "--brand": brandColor } as CSSProperties}
     >
-      <div className="plan-card-band">
-        <ProviderMark provider={provider} size="sm" className="mark-on-accent" />
-        <span className="plan-card-brand">{provider.name}</span>
-        <span className="plan-card-category">{category.label}</span>
+      <div className="plan-card-header">
+        {provider ? <ProviderLogo provider={provider} size="sm" variant="mono" /> : <strong>{plan.providerId}</strong>}
+        <span className="plan-card-badge">{badgeLabel}</span>
       </div>
-      <div className="plan-card-inner">
-        <div className="plan-card-meta">
-          <span>{network?.shortName ?? "Plan"}{plan.is5g && !isFibre ? " · 5G" : ""}</span>
-          {plan.featured && <span className="plan-featured-flag">Top pick</span>}
-        </div>
-        <h3><Link href={`/plans/${plan.id}/`}>{plan.name}</Link></h3>
-        <p className="plan-tagline">{plan.tagline}</p>
 
-        <div className="plan-price-row">
-          <div className="plan-price">
-            <span className="amount">{formatRM(price)}</span>
-            <span className="per">/mo</span>
-            {promo && <span className="was">{formatRM(plan.price)}</span>}
-          </div>
+      <div className="plan-card-body">
+        <div className="plan-card-meta-row">
+          {plan.category !== "fibre" && plan.category !== "home5g" && (
+            <span className="meta-pill">{(plan.linesIncluded ?? 1) > 1 ? `${plan.linesIncluded} lines` : "1 line"}</span>
+          )}
+          {plan.featured && <span className="meta-pill is-top-pick">★ Top Pick</span>}
+          {plan.fiveGMode && /SA|5G-A/i.test(plan.fiveGMode) && (
+            <span className="meta-pill is-sa">{plan.fiveGMode}</span>
+          )}
+          {plan.region && /borneo|sabah/i.test(plan.region) && (
+            <span className="meta-pill is-region">Borneo</span>
+          )}
         </div>
+
+        <div>
+          <h3 className="plan-card-title">
+            <Link href={`/plans/${plan.id}/`}>{plan.name}</Link>
+          </h3>
+          <p className="plan-card-coverage">
+            {network ? `${network.name} coverage` : "Malaysia coverage"}
+          </p>
+        </div>
+
+        <div className="plan-card-price-row">
+          <span className="plan-card-price">
+            {isAnnual ? formatRM(plan.annualPrice) : formatRM(displayPrice)}
+          </span>
+          <span className="plan-card-unit">
+            {isAnnual ? `/yr (${formatRM(rawPrice)}/mo)` : `/mo · ${taxLabel}`}
+          </span>
+          {promo && !isAnnual && (
+            <span className="plan-card-rrp">{formatRM(displayStandard)}</span>
+          )}
+        </div>
+
         {promo && (
-          <div className="plan-promo-row">
-            <span className="plan-promo-pill">Save {formatRM(plan.price - price)}/mo</span>
-            {plan.priceNote && <span className="plan-promo-note">{plan.priceNote}</span>}
+          <div className="plan-promo-pill">
+            Save RM{savings}/mo{plan.promoMonths ? ` for ${plan.promoMonths} months` : " · promo rate"}
           </div>
         )}
 
-        <div className="plan-data-headline">{dataHeadline}</div>
-        <div className="plan-data-sub">{dataSub}</div>
+        <div className="plan-card-divider" />
 
-        <ul className="plan-feature-list" aria-label="Plan highlights">
-          {features.map((feature) => (
-            <li className={`plan-feature ${feature.ok ? "is-yes" : "is-no"}`.trim()} key={feature.label}>
-              {feature.ok ? <Check size={15} strokeWidth={2.6} aria-hidden="true" /> : <X size={15} strokeWidth={2.4} aria-hidden="true" />}
-              <span>{feature.label}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="plan-data-block">
+          <span className="plan-data-headline">{dataHeadline}</span>
+          <span className="plan-data-sub">{dataSub}</span>
+        </div>
 
-        <div className="plan-card-actions">
-          <Link href={`/plans/${plan.id}/`} className="plan-view">See Full Details</Link>
-          <a href={plan.sourceUrl} target="_blank" rel="noopener noreferrer" className="btn btn-blue btn-block plan-buy-btn">
-            View at {provider.name} <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
-          <button
-            type="button"
-            className={`compare-toggle ${selected ? "is-selected" : ""}`.trim()}
-            onClick={() => toggle(plan.id)}
-            aria-pressed={selected}
-            aria-label={selected ? `Added to Comparison: remove ${plan.name}` : `Add to Comparison: ${plan.name}`}
+        <div className="plan-spec-groups">
+          {plan.category === "fibre" ? (
+            <>
+              <div className="plan-spec-group">
+                <div className="plan-spec-row">
+                  <Wifi size={14} className="plan-spec-icon is-good" aria-hidden="true" />
+                  <span>{plan.routerIncluded ?? plan.hotspotShort ?? "Router included"}</span>
+                </div>
+                <div className="plan-spec-row">
+                  <Check size={14} className="plan-spec-icon is-good" aria-hidden="true" />
+                  <span>{plan.installationFee ?? "Free standard installation"}</span>
+                </div>
+              </div>
+              <div className="plan-spec-group">
+                <div className="plan-spec-row">
+                  <ShieldCheck size={14} className="plan-spec-icon" aria-hidden="true" />
+                  <span>{formatContract(plan.contractMonths)}</span>
+                </div>
+                <div className="plan-spec-row is-muted">
+                  <Radio size={14} className="plan-spec-icon" aria-hidden="true" />
+                  <span>{plan.region ?? "Selected fibre areas"}</span>
+                </div>
+              </div>
+            </>
+          ) : plan.category === "home5g" ? (
+            <>
+              <div className="plan-spec-group">
+                <div className="plan-spec-row">
+                  <Router size={14} className={`plan-spec-icon${plan.hotspotIncluded ? " is-good" : ""}`} aria-hidden="true" />
+                  <span>{plan.hotspotShort ?? plan.routerIncluded ?? "Check router"}</span>
+                </div>
+                <div className="plan-spec-row">
+                  <Radio size={14} className="plan-spec-icon is-good" aria-hidden="true" />
+                  <span>{plan.fiveGMode ?? "5G Home"} · {plan.routerPolicy ?? "Home router"}</span>
+                </div>
+              </div>
+              <div className="plan-spec-group">
+                <div className="plan-spec-row">
+                  <ShieldCheck size={14} className={`plan-spec-icon${plan.contractMonths === 0 ? " is-good" : ""}`} aria-hidden="true" />
+                  <span>{formatContract(plan.contractMonths)}</span>
+                </div>
+                <div className="plan-spec-row is-muted">
+                  <Globe size={14} className="plan-spec-icon" aria-hidden="true" />
+                  <span>{plan.region ?? "Nationwide"}</span>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="plan-spec-group">
+                <div className="plan-spec-row">
+                  <Radio size={14} className={`plan-spec-icon${plan.is5g ? " is-good" : ""}`} aria-hidden="true" />
+                  <span>{plan.fiveGMode ?? (plan.is5g ? "5G Ready" : "4G Only")}</span>
+                </div>
+                <div className="plan-spec-row">
+                  <Wifi size={14} className={`plan-spec-icon${plan.hotspotIncluded ? " is-good" : ""}`} aria-hidden="true" />
+                  <span>Hotspot: {plan.hotspotShort ?? "Check terms"}</span>
+                </div>
+                {plan.routerPolicy === "Router / MiFi Allowed" && (
+                  <div className="plan-spec-row">
+                    <Router size={14} className="plan-spec-icon is-good" aria-hidden="true" />
+                    <span>5G Router / MiFi allowed</span>
+                  </div>
+                )}
+              </div>
+              <div className="plan-spec-group">
+                <div className={`plan-spec-row${plan.callsIncluded ? "" : " is-muted"}`}>
+                  <Phone size={14} className={`plan-spec-icon${plan.callsIncluded ? " is-good" : ""}`} aria-hidden="true" />
+                  <span>{plan.callsShort ?? "Check calls"}</span>
+                </div>
+                <div className={`plan-spec-row${plan.esimAvailable ? "" : " is-muted"}`}>
+                  <Smartphone size={14} className={`plan-spec-icon${plan.esimAvailable ? " is-good" : ""}`} aria-hidden="true" />
+                  <span>{plan.esimAvailable ? "eSIM & Physical SIM" : "Physical SIM"}</span>
+                </div>
+              </div>
+              <div className="plan-spec-group">
+                <div className="plan-spec-row">
+                  <ShieldCheck size={14} className={`plan-spec-icon${plan.contractMonths === 0 ? " is-good" : ""}`} aria-hidden="true" />
+                  <span>{formatContract(plan.contractMonths)}</span>
+                </div>
+                <div className={`plan-spec-row${plan.roamingIncluded ? "" : " is-muted"}`}>
+                  {plan.roamingIncluded ? (
+                    <Globe size={14} className="plan-spec-icon is-good" aria-hidden="true" />
+                  ) : (
+                    <X size={14} className="plan-spec-icon" aria-hidden="true" />
+                  )}
+                  <span>{plan.roamingIncluded ? "Roaming data included" : "No bundled roaming"}</span>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="plan-card-footer">
+          <Link href={`/plans/${plan.id}/`} className="plan-details-link">
+            See Full Details
+          </Link>
+          <a
+            href={plan.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary btn-block btn-sm"
           >
-            {selected ? <Check size={14} strokeWidth={2.6} aria-hidden="true" /> : <Plus size={14} strokeWidth={2.6} aria-hidden="true" />}
-            {selected ? "Added to Comparison" : "Add to Comparison"}
-          </button>
+            Visit {provider?.name ?? "Provider"} <ArrowRight size={14} aria-hidden="true" />
+          </a>
+          <CompareButton planId={plan.id} planName={plan.name} variant="card" />
         </div>
       </div>
     </article>

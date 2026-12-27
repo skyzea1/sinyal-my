@@ -10,7 +10,7 @@ export const guides: Guide[] = [
     "tone": "lime",
     "icon": "compass",
     "word": "Jimat.",
-    "updated": "2026-12-25",
+    "updated": "2026-12-27",
     "featured": true,
     "relatedPlanIds": ["umobile-ultra-prepaid-28", "yes-5g-infinite-basic-12m", "celcomdigi-postpaid-5g-100"],
     "sections": [
@@ -95,7 +95,7 @@ export const guides: Guide[] = [
     "tone": "violet",
     "icon": "signal",
     "word": "5G, decoded.",
-    "updated": "2026-12-25",
+    "updated": "2026-12-27",
     "featured": false,
     "relatedPlanIds": ["umobile-ultra-prepaid-38", "yes-5g-infinite-standard-12m", "hotlink-postpaid-50"],
     "sections": [
@@ -103,7 +103,7 @@ export const guides: Guide[] = [
         "heading": "Two 5G networks, many brands",
         "paragraphs": [
           "A mobile network operator builds and runs the radio network. An MVNO does not usually own those towers; it buys access and sells its own plans. The logo on your SIM is therefore not always the company whose equipment your phone connects to.",
-          "In the provider information reviewed for this December 2026 edition, the 5G market is split into two main camps: U Mobile’s ULTRA5G network and Digital Nasional Berhad (DNB), which serves CelcomDigi, Maxis and Yes 5G.",
+          "As of late December 2026, Malaysia operates a full dual-5G network model: U Mobile’s independent ULTRA5G network (over 85% CoPA and 190+ IBC sites after exiting DNB on 1 July 2026) and Digital Nasional Berhad (DNB), now jointly owned by CelcomDigi, Maxis and YTL Power (Yes 5G) with 240 MHz of spectrum including 200 MHz contiguous 3.5 GHz mid-band.",
           "U Mobile itself, Unifi Mobile, Eastel and VIBE Mobile appear on the U Mobile side of the table. CelcomDigi, Maxis, Hotlink and Yes 5G are on the DNB side, along with MVNOs such as Tune Talk, redONE, XOX/ONEXOX, BeONE and CMLink. The full brand list, including smaller providers we could verify, lives in the provider directory."
         ]
       },
@@ -156,7 +156,7 @@ export const guides: Guide[] = [
     "tone": "mint",
     "icon": "home",
     "word": "Home, sorted.",
-    "updated": "2026-12-25",
+    "updated": "2026-12-27",
     "featured": false,
     "relatedPlanIds": ["yes-5g-flexi-broadband", "unifi-home-fibre-500mbps", "u-home-fibre-500mbps"],
     "sections": [
@@ -229,7 +229,7 @@ export const guides: Guide[] = [
     "tone": "coral",
     "icon": "receipt",
     "word": "Do the math.",
-    "updated": "2026-12-25",
+    "updated": "2026-12-27",
     "featured": false,
     "relatedPlanIds": ["umobile-ultra-home-5g-sim-only", "umobile-ultra-home-5g-bundle", "unifi-home-fibre-500mbps"],
     "sections": [
@@ -289,7 +289,7 @@ export const guides: Guide[] = [
     "tone": "sky",
     "icon": "book",
     "word": "Plain English.",
-    "updated": "2026-12-25",
+    "updated": "2026-12-27",
     "featured": false,
     "relatedPlanIds": ["umobile-ultra-prepaid-28", "celcomdigi-postpaid-5g-100", "yes-5g-flexi-broadband"],
     "sections": [
@@ -344,6 +344,73 @@ export const guides: Guide[] = [
         "callout": {
           "title": "The only glossary you need at sign-up",
           "text": "Read six things before paying: monthly price (promo and standard), contract length, speed, data cap or FUP, router/installation cost, and coverage at your address. If any of those is unclear, ask the provider in writing.",
+          "tone": "sky"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "how-to-port-out-switch-telco-malaysia",
+    "title": "How to Switch Telcos (MNP Port-Out) in Malaysia Without Losing Your Number",
+    "excerpt": "Step-by-step Mobile Number Portability (MNP) checklist for CelcomDigi, Maxis, Hotlink, U Mobile, Unifi Mobile, Yes 5G and MVNOs — plus why port-in requests get rejected.",
+    "category": "Port-out guide",
+    "readTime": "6 min read",
+    "tone": "sky",
+    "icon": "compass",
+    "word": "Switch clean.",
+    "updated": "2026-12-27",
+    "featured": true,
+    "relatedPlanIds": ["umobile-ultra-prepaid-28", "beone-m38-pro-mnp", "spark-standard-25"],
+    "sections": [
+      {
+        "heading": "What you need before requesting MNP",
+        "paragraphs": [
+          "Mobile Number Portability (MNP) in Malaysia is free and regulated by MCMC. You keep your exact phone number while moving to a new telco or MVNO — and many brands like BeONE and redONE even give extra data quotas specifically for MNP port-ins."
+        ],
+        "bullets": [
+          "Active line status: your current SIM cannot be barred, suspended or expired.",
+          "Zero overdue balance: postpaid users must settle all current and unbilled charges; prepaid users should use up leftover credit since it does not transfer.",
+          "No active contract or supplementary line lock: finish any device bundle or decouple supplementary lines before porting the principal number.",
+          "Exact NRIC / Passport match: your registration ID at the new telco must match your current telco record character for character."
+        ]
+      },
+      {
+        "heading": "How the port-in & SMS confirmation works",
+        "steps": [
+          "Order your new SIM or eSIM online or in the new telco’s app (such as Spark, VIBE, Eastel, BeONE, Yes or U Mobile) and choose ‘Keep my existing number (Switch / MNP)’.",
+          "Complete eKYC verification with your MyKad or Passport and live selfie.",
+          "Watch your OLD SIM for the official MNP confirmation SMS from your current telco (usually arrives within 30 minutes to a few hours).",
+          "Reply YES (or the exact confirmation code requested) within the validity window — typically 2 to 24 hours depending on the donor telco.",
+          "Wait for your old SIM to lose signal (usually 1 to 24 business hours), then insert your new SIM or activate your new eSIM."
+        ]
+      },
+      {
+        "heading": "Provider-specific tips (CelcomDigi, Maxis, U Mobile, Unifi & Yes)",
+        "bullets": [
+          "CelcomDigi & Hotlink/Maxis: confirm your NRIC has no dashes mismatch and settle any unbilled postpaid usage via the CelcomDigi or Maxis app before starting.",
+          "U Mobile & Unifi Mobile: check that any device contract or supplementary family lines are settled first; switching to U Mobile 5G SA requires an eSIM or 5G SUCI SIM.",
+          "Yes 5G: ensure your phone supports VoLTE before porting in, as Yes operates a pure 4G/5G network with no legacy 2G/3G voice fallback.",
+          "Discontinued brands (Yoodo / Altel): Yoodo shut down on 29 Aug 2024 and migrated remaining lines to CelcomDigi; check your current CelcomDigi account before porting."
+        ]
+      },
+      {
+        "heading": "Top 5 reasons Malaysian MNP requests get rejected",
+        "bullets": [
+          "Missed the confirmation SMS reply window on the old SIM.",
+          "Unpaid unbilled postpaid balance (even RM1–RM5 of prorated charges triggers rejection).",
+          "Active supplementary line still attached to a principal postpaid number.",
+          "Name or NRIC/Passport number typo between the old donor telco and new recipient telco.",
+          "Existing line is still under a 12-month Freedom Add-On or 24-month device contract."
+        ]
+      },
+      {
+        "heading": "eSIM vs physical SIM when switching",
+        "paragraphs": [
+          "Digital-first brands like CelcomDigi Spark, U Mobile, Yes 5G, Tune Talk, Eastel, VIBE Mobile and BeONE let you complete the entire MNP process via eSIM without waiting for courier delivery. Keep Wi-Fi connected when the old line drops so your phone can download the new eSIM profile immediately."
+        ],
+        "callout": {
+          "title": "Pro tip before you port",
+          "text": "Start your MNP request on a weekday morning so your donor telco processes the release the same day, and keep your old SIM inside your phone until it shows ‘No Service’.",
           "tone": "sky"
         }
       }

@@ -16,7 +16,7 @@ export function formatSpeed(mbps: number | null | undefined): string {
 
 export function formatContract(months: number | null | undefined): string {
   if (months === null || months === undefined) return "Check terms";
-  if (months === 0) return "No lock-in";
+  if (months === 0) return "No contract";
   return `${months}-month contract`;
 }
 
@@ -35,4 +35,40 @@ export function pluralize(count: number, singular: string, plural = `${singular}
 
 export function titleCase(value: string): string {
   return value.replace(/[-_]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+export function withTax(amount: number, sstIncluded: boolean | undefined, applySst: boolean): number {
+  if (!applySst || sstIncluded) return amount;
+  return Number((amount * 1.06).toFixed(2));
+}
+
+export function computePlanCost(params: {
+  price: number;
+  promoPrice?: number | null;
+  promoMonths?: number | null;
+  months: number;
+  sstIncluded?: boolean;
+  includeSst: boolean;
+  upfrontHardware?: number;
+}) {
+  const { price, promoPrice, promoMonths, months, sstIncluded, includeSst, upfrontHardware = 0 } = params;
+  const activePromo = typeof promoPrice === "number" && promoPrice < price ? promoPrice : null;
+  const discountedMonths = activePromo ? (promoMonths ? Math.min(promoMonths, months) : months) : 0;
+  const standardMonths = Math.max(0, months - discountedMonths);
+  const promoMonthly = withTax(activePromo ?? price, sstIncluded, includeSst);
+  const standardMonthly = withTax(price, sstIncluded, includeSst);
+  const recurringTotal = discountedMonths * promoMonthly + standardMonths * standardMonthly;
+  const total = recurringTotal + upfrontHardware;
+  const effectiveMonthly = months > 0 ? total / months : promoMonthly;
+  const savings = activePromo ? (standardMonthly - promoMonthly) * discountedMonths : 0;
+  return {
+    firstMonth: promoMonthly + upfrontHardware,
+    promoMonthly,
+    standardMonthly,
+    discountedMonths,
+    standardMonths,
+    total,
+    effectiveMonthly,
+    savings,
+  };
 }

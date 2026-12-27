@@ -1,25 +1,25 @@
-import Link from "next/link";
-
-export function LogoMark({ size = 36 }: { size?: number }) {
+export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <svg className="logo-mark" width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true">
-      <rect width="40" height="40" rx="13" fill="#0070D5" />
-      <circle cx="20" cy="20" r="3.8" fill="#FFFFFF" />
-      <path d="M13.4 13.8a8.8 8.8 0 0 0 0 12.4" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" />
-      <path d="M26.6 13.8a8.8 8.8 0 0 1 0 12.4" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" />
-      <path d="M8.7 9.2a14.9 14.9 0 0 0 0 21.6" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.5" />
-      <path d="M31.3 9.2a14.9 14.9 0 0 1 0 21.6" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.5" />
-    </svg>
-  );
-}
-
-export function Logo({ onDark = false, className = "" }: { onDark?: boolean; className?: string }) {
-  return (
-    <Link href="/" className={`logo ${onDark ? "on-dark" : ""} ${className}`.trim()} aria-label="Sinyal — home">
-      <LogoMark />
-      <span className="logo-word">
-        sinyal<span className="logo-dot" aria-hidden="true" />
-      </span>
-    </Link>
+    <span className="brand-logo">
+      <svg className="brand-logo-mark" width="30" height="30" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="sinyal-logo-grad" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#38BDF8" />
+            <stop offset="55%" stopColor="#0070D5" />
+            <stop offset="100%" stopColor="#1D4ED8" />
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="16" fill="url(#sinyal-logo-grad)" />
+        <path d="M20.5 22.5a16.5 16.5 0 0 0 0 19M43.5 22.5a16.5 16.5 0 0 1 0 19" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" opacity="0.68" />
+        <path d="M25.5 26.5a10 10 0 0 0 0 11M38.5 26.5a10 10 0 0 1 0 11" stroke="#fff" strokeWidth="3.8" strokeLinecap="round" />
+        <circle cx="32" cy="32" r="4.8" fill="#fff" />
+        <path d="M32 38v10" stroke="#fff" strokeWidth="3.8" strokeLinecap="round" />
+      </svg>
+      {!compact && (
+        <span className="brand-wordmark">
+          Sinyal<span className="brand-wordmark-tld">MY</span>
+        </span>
+      )}
+    </span>
   );
 }

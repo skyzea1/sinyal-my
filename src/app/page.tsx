@@ -1,269 +1,263 @@
-import type { Metadata } from "next";
-import type { CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CreditCard, Globe2, Home, Scale, Smartphone, Sparkles, Wifi } from "lucide-react";
-import { HomeSearch } from "@/components/home-search";
-import { HomePlanShowcase } from "@/components/home-plan-showcase";
+import { ArrowRight, Award, Calendar, ChevronRight, Infinity as InfinityIcon, Radio, Router, ShieldCheck, Smartphone, Wifi } from "lucide-react";
+import { HomePlanShowcase, type ShowcaseTab } from "@/components/home-plan-showcase";
 import { GuideCard } from "@/components/guide-card";
-import { LogoMark } from "@/components/logo";
-import { ProviderMark } from "@/components/provider-mark";
+import { ProviderLogo } from "@/components/provider-mark";
 import { editorPicks } from "@/data/picks";
 import { allGuides } from "@/lib/guides";
 import {
-  catalog, effectivePrice, getCatalogStats, getCategoryCounts, getMinPriceByCategory, getPlanById, getPlansByProvider, getProvider, getProvidersByNetwork,
+  catalog,
+  effectivePrice,
+  getAnnualPlans,
+  getCatalogStats,
+  getCategoryCounts,
+  getMinPriceByCategory,
+  getPlanById,
+  getPlansByCategory,
+  getProvider,
+  getProvidersByNetwork,
 } from "@/lib/catalog";
-import { PICK_GRADIENTS } from "@/lib/brand";
-import { formatContract, formatRM, formatSpeed } from "@/lib/format";
-import { siteDescription, siteUrl } from "@/lib/site";
-import { CATEGORY_META, type Category } from "@/lib/types";
+import { formatRM } from "@/lib/format";
+import type { Plan } from "@/lib/types";
 
-export const metadata: Metadata = {
-  alternates: { canonical: `${siteUrl}/` },
-  title: "Sinyal — Compare Malaysian mobile, 5G home & fibre plans",
-  description: siteDescription,
-};
+const HERO_DEAL_IDS = [
+  "spark-standard-25",
+  "umobile-ultra-prepaid-28",
+  "yes-5g-flexi-broadband",
+  "allo-fibre-100mbps",
+  "time-fibre-home-600mbps",
+];
 
-const BROWSE_ICONS = { prepaid: Smartphone, postpaid: CreditCard, home5g: Wifi, fibre: Home } as const;
+function pickTop(plans: Plan[], limit = 8): Plan[] {
+  return [...plans]
+    .sort((a, b) => (a.featured ? 0 : 1) - (b.featured ? 0 : 1) || effectivePrice(a) - effectivePrice(b))
+    .slice(0, limit);
+}
 
 export default function HomePage() {
   const stats = getCatalogStats();
   const counts = getCategoryCounts();
-  const picks = editorPicks.map((pick) => ({ pick, plan: getPlanById(pick.planId) })).filter((item) => Boolean(item.plan));
-  const dealIds = Array.from(new Set([...editorPicks.map((pick) => pick.planId), "celcomdigi-postpaid-5g-100", "unifi-home-fibre-500mbps"]));
-  const dealPlans = dealIds.map((id) => getPlanById(id)).filter((plan): plan is NonNullable<typeof plan> => Boolean(plan)).slice(0, 5);
-  const allProviders = catalog.providers
-    .map((provider) => ({ provider, plans: getPlansByProvider(provider.id) }))
-    .filter((item) => item.plans.length > 0)
-    .sort((a, b) => b.plans.length - a.plans.length || a.provider.name.localeCompare(b.provider.name));
-  const homeGuides = allGuides.slice(0, 3);
-  const browseCategories: { category: Category; blurb: string }[] = [
-    { category: "prepaid", blurb: "Low-cost SIMs, big-data passes and no-contract options." },
-    { category: "postpaid", blurb: "Unlimited data, hotspot buckets and roaming perks." },
-    { category: "home5g", blurb: "Quick-to-deploy home internet on 5G, with or without a router." },
-    { category: "fibre", blurb: "100Mbps to 2Gbps home fibre with routers and installation." },
+  const dealPlans = HERO_DEAL_IDS.map((id) => getPlanById(id)).filter((p): p is Plan => Boolean(p));
+
+  const featuredMix = catalog.plans.filter((p) => p.featured).slice(0, 8);
+  const tabs: ShowcaseTab[] = [
+    { id: "top", label: "Top Picks", href: "/plans/", plans: featuredMix },
+    { id: "prepaid", label: "Prepaid", href: "/plans/?category=prepaid", plans: pickTop(getPlansByCategory("prepaid").filter((p) => p.billingCycle !== "annual")) },
+    { id: "postpaid", label: "Postpaid", href: "/plans/?category=postpaid", plans: pickTop(getPlansByCategory("postpaid")) },
+    { id: "home5g", label: "5G & Satellite", href: "/plans/?category=home5g", plans: pickTop(getPlansByCategory("home5g")) },
+    { id: "fibre", label: "Fibre", href: "/plans/?category=fibre", plans: pickTop(getPlansByCategory("fibre")) },
+    { id: "annual", label: "365-Day / Annual", href: "/plans/?duration=annual", plans: getAnnualPlans().slice(0, 8) },
   ];
+
+  const browseTiles = [
+    { icon: Smartphone, title: "Prepaid SIMs", desc: `From ${formatRM(getMinPriceByCategory("prepaid"))}/mo · ${counts.prepaid} plans incl. eSIM`, href: "/plans/?category=prepaid" },
+    { icon: InfinityIcon, title: "Unlimited & Postpaid", desc: `From ${formatRM(getMinPriceByCategory("postpaid"))}/mo · ${counts.postpaid} plans`, href: "/plans/?category=postpaid" },
+    { icon: Router, title: "5G Home & Starlink", desc: `From ${formatRM(getMinPriceByCategory("home5g"))}/mo · ${counts.home5g} wireless plans`, href: "/plans/?category=home5g" },
+    { icon: Wifi, title: "Fibre Broadband", desc: `From ${formatRM(getMinPriceByCategory("fibre"))}/mo · ${counts.fibre} FTTH plans`, href: "/plans/?category=fibre" },
+    { icon: Calendar, title: "365-Day Backup SIMs", desc: "From RM30/year for OTP & secondary lines", href: "/plans/?duration=annual" },
+    { icon: Radio, title: "Networks & Closed Telcos", desc: `${stats.activeProviders} active brands + ${stats.closedProviders} closed status tracker`, href: "/providers/" },
+  ];
+
+  const coreGuides = allGuides.slice(0, 3);
+  const portOutGuide = allGuides.find((g) => g.slug === "how-to-port-out-switch-telco-malaysia");
 
   return (
     <>
-      <section className="hero bpp-hero" aria-labelledby="hero-title">
-        <div className="container hero-center">
-          <span className="hero-kicker"><span className="pill-dot"><Sparkles size={13} aria-hidden="true" /></span> Independent Malaysian plan comparison</span>
-          <h1 id="hero-title">Compare Mobile, 5G Home &amp; Fibre Plans</h1>
-          <p className="hero-lede">We’ve analysed {stats.plans} plans from {stats.providers} providers — side by side, with the network behind every brand and each price linked to its source.</p>
-          <HomeSearch />
-          <div className="hero-stats-row" aria-label="Catalog coverage">
-            <span><strong>{stats.plans}</strong> plans compared</span>
-            <span><strong>{stats.providers}</strong> providers tracked</span>
-            <span><strong>{stats.sources}</strong> source links</span>
-            <span><strong>RM0</strong> cost to use</span>
+      <section className="hero-section">
+        <div className="container">
+          <h1 className="hero-title">Compare Mobile, 5G Home &amp; Fibre Plans</h1>
+          <p className="hero-subtitle">
+            We’ve verified {stats.plans} plans across {stats.activeProviders} active Malaysian providers — side by side, with 5G SA, router rules, upload speeds and source links.
+          </p>
+          <p className="hero-note">
+            Not sure where to start? See our <Link href="/plans/?picks=1">best Malaysian plans for late 2026</Link> or check <Link href="/providers/">which telcos closed down</Link>.
+          </p>
+
+          <div className="hero-quick-pills">
+            <Link href="/plans/?picks=1" className="quick-pill">
+              <Award size={15} aria-hidden="true" /> Best Plans 2026
+            </Link>
+            <Link href="/plans/?features=unlimited" className="quick-pill">
+              <InfinityIcon size={15} aria-hidden="true" /> Best Unlimited 5G
+            </Link>
+            <Link href="/plans/?category=fibre" className="quick-pill">
+              <Wifi size={15} aria-hidden="true" /> Fibre Deals
+            </Link>
+            <Link href="/plans/?duration=annual" className="quick-pill is-primary">
+              <Calendar size={15} aria-hidden="true" /> 365-Day SIMs
+            </Link>
           </div>
-        </div>
-        <div className="container deal-strip-wrap">
-          <div className="deal-strip" aria-label="Featured plans">
+
+          <div className="deal-strip">
             {dealPlans.map((plan) => {
               const provider = getProvider(plan.providerId);
-              const category = CATEGORY_META[plan.category];
-              if (!provider) return null;
               return (
-                <article className="deal-card" key={plan.id}>
-                  <div className="deal-card-top">
-                    <ProviderMark provider={provider} size="sm" />
-                    <div><span className="deal-provider">{provider.name}</span><span className="deal-category">{category.label}</span></div>
+                <Link key={plan.id} href={`/plans/${plan.id}/`} className="deal-card">
+                  <div className="deal-card-logo">
+                    {provider && <ProviderLogo provider={provider} size="sm" />}
                   </div>
-                  <h2><Link href={`/plans/${plan.id}/`}>{plan.name}</Link></h2>
-                  <p>{plan.tagline}</p>
-                  <div className="deal-card-foot">
-                    <strong>{formatRM(effectivePrice(plan))}<span>/mo</span></strong>
-                    <Link href={`/plans/${plan.id}/`} className="deal-link">See Deal <ArrowRight size={13} aria-hidden="true" /></Link>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section className="section showcase-section" aria-labelledby="compare-title">
-        <div className="container">
-          <div className="center-head">
-            <span className="eyebrow">Compare plans</span>
-            <h2 id="compare-title">Compare Plans by Category</h2>
-            <p>Every card shows the effective monthly price, data, hotspot, contract and network. Add up to three plans to compare them side by side.</p>
-          </div>
-          <HomePlanShowcase />
-        </div>
-      </section>
-
-      <section className="section browse-section" aria-labelledby="browse-title">
-        <div className="container">
-          <div className="center-head">
-            <span className="eyebrow">Find your lane</span>
-            <h2 id="browse-title">Browse the Best Plans</h2>
-            <p>Start with the category that fits how you connect. Every route leads to the same source-linked plan catalog.</p>
-          </div>
-          <div className="browse-grid">
-            {browseCategories.map(({ category, blurb }) => {
-              const meta = CATEGORY_META[category];
-              const Icon = BROWSE_ICONS[category];
-              const min = getMinPriceByCategory(category);
-              return (
-                <Link key={category} href={`/plans/?category=${category}&sort=recommended`} className="browse-tile">
-                  <span className="browse-icon"><Icon size={23} strokeWidth={1.9} aria-hidden="true" /></span>
-                  <span className="browse-copy">
-                    <strong>{meta.plural}</strong>
-                    <span>{blurb}</span>
-                    <span className="browse-meta">{min !== null ? `From ${formatRM(min)}/mo · ` : ""}{counts[category]} plans</span>
+                  <h2 className="deal-card-title">{plan.name} — {formatRM(effectivePrice(plan))}/mo</h2>
+                  <p className="deal-card-desc">{plan.tagline}</p>
+                  <span className="deal-card-link">
+                    See Deal <ChevronRight size={14} aria-hidden="true" />
                   </span>
-                  <span className="browse-arrow"><ArrowRight size={17} aria-hidden="true" /></span>
                 </Link>
               );
             })}
-            <Link href="/plans/" className="browse-tile">
-              <span className="browse-icon"><Scale size={23} strokeWidth={1.9} aria-hidden="true" /></span>
-              <span className="browse-copy"><strong>Compare Plans Side by Side</strong><span>Shortlist up to three plans and see exactly where they differ.</span><span className="browse-meta">All {stats.plans} plans</span></span>
-              <span className="browse-arrow"><ArrowRight size={17} aria-hidden="true" /></span>
-            </Link>
-            <Link href="/providers/" className="browse-tile">
-              <span className="browse-icon"><Globe2 size={23} strokeWidth={1.9} aria-hidden="true" /></span>
-              <span className="browse-copy"><strong>Network &amp; Provider Map</strong><span>See which brands run on U Mobile ULTRA5G, DNB 5G or fibre.</span><span className="browse-meta">{stats.providers} provider profiles</span></span>
-              <span className="browse-arrow"><ArrowRight size={17} aria-hidden="true" /></span>
-            </Link>
           </div>
         </div>
       </section>
 
-      {picks.length > 0 && (
-        <section className="section picks-section" aria-labelledby="picks-title">
-          <div className="container">
-            <div className="home-section-head">
-              <div><span className="eyebrow">Editors’ picks · December 2026</span><h2 id="picks-title">Our Picks for the Best Plans</h2><p>Four thoughtful starting points for common needs, chosen by reading the fine print — not by who paid the most.</p></div>
-              <Link href="/plans/" className="text-link">See all plans <ArrowRight size={15} aria-hidden="true" /></Link>
-            </div>
-            <div className="picks-grid">
-              {picks.map(({ pick, plan }, index) => {
-                if (!plan) return null;
-                const provider = getProvider(plan.providerId);
-                const meta = CATEGORY_META[plan.category];
-                return (
-                  <article className="pick-card feature-pick" key={pick.planId}>
-                    <div className="pick-art" style={{ background: PICK_GRADIENTS[index % PICK_GRADIENTS.length] }}>
-                      <span className="pick-art-kicker">{pick.label}</span>
-                      <div className="pick-art-brand">{provider && <ProviderMark provider={provider} size="sm" className="mark-on-accent" />} {provider?.name}</div>
-                      <h3>{plan.name}</h3>
-                      <div className="pick-art-price">{formatRM(effectivePrice(plan))}<span>/mo</span></div>
-                    </div>
-                    <div className="pick-body">
-                      <div className="pick-top"><span className="pick-number">{String(index + 1).padStart(2, "0")}</span><span className="pick-label">{meta.label}</span></div>
-                      <p className="pick-reason">{pick.reason}</p>
-                      <div className="pick-specs">
-                        <span className="pick-spec">{plan.category === "fibre" ? formatSpeed(plan.downloadMbps) : (plan.dataShort ?? plan.dataSummary)}</span>
-                        <span className="pick-spec">{formatContract(plan.contractMonths)}</span>
-                      </div>
-                      <Link href={`/plans/${plan.id}/`} className="pick-link"><span>{pick.kicker}</span><ArrowUpRight size={16} aria-hidden="true" /></Link>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
+      <HomePlanShowcase tabs={tabs} />
 
-      <section className="section network-section" aria-labelledby="network-title">
+      <section className="section-block">
         <div className="container">
-          <div className="home-section-head">
-            <div><span className="eyebrow">The network map</span><h2 id="network-title">A Logo Is Not a Network</h2><p>Most Malaysian mobile brands ride on one of two 5G network families. We label the host network on every plan — and cover fibre separately, because it runs on a different set of wires.</p></div>
-            <Link href="/providers/" className="btn btn-outline">Explore Providers &amp; Networks <ArrowRight size={15} aria-hidden="true" /></Link>
+          <div className="section-header-row">
+            <div>
+              <h2 className="section-title">Browse The Best Plans</h2>
+              <p className="section-sub">Jump straight to the plan category that fits your phone, router or home fibre setup.</p>
+            </div>
           </div>
-          <div className="network-columns">
-            {catalog.networks.map((network) => {
-              const brands = getProvidersByNetwork(network.id);
+          <div className="browse-grid">
+            {browseTiles.map((tile) => {
+              const Icon = tile.icon;
               return (
-                <article className="network-card" key={network.id} style={{ "--net-color": network.color } as CSSProperties}>
-                  <div className="network-card-head">
-                    <div className="network-card-title"><span className="network-swatch" aria-hidden="true" />{network.name}</div>
-                    <span className="network-tech">{network.technology}</span>
-                  </div>
-                  <p className="network-summary">{network.summary}</p>
-                  <div className="network-brands">
-                    {brands.map((brand) => (
-                      <Link key={brand.id} href={`/providers/${brand.id}/`} className="network-brand"><ProviderMark provider={brand} size="xs" />{brand.name}</Link>
-                    ))}
-                  </div>
-                </article>
+                <Link key={tile.title} href={tile.href} className="browse-tile">
+                  <span className="browse-tile-icon"><Icon size={18} aria-hidden="true" /></span>
+                  <h3>{tile.title}</h3>
+                  <p>{tile.desc}</p>
+                  <span className="browse-tile-link">Explore <ChevronRight size={14} aria-hidden="true" /></span>
+                </Link>
               );
             })}
           </div>
-          <p className="network-footnote">Network arrangements reviewed December 2026. Coverage varies by address — always check the provider’s live coverage map.</p>
         </div>
       </section>
 
-      <section className="section-tight providers-section" aria-labelledby="providers-title">
+      <section className="section-block">
         <div className="container">
-          <div className="home-section-head compact-head">
-            <div><span className="eyebrow">Who’s who</span><h2 id="providers-title">Know Who You’re Really Connecting To</h2></div>
-            <Link href="/providers/" className="text-link">View all providers <ArrowRight size={15} aria-hidden="true" /></Link>
+          <div className="section-header-row">
+            <div>
+              <h2 className="section-title">Top Picks for Late 2026</h2>
+              <p className="section-sub">Four standout starting points chosen by reading the fine print — never paid placements.</p>
+            </div>
+            <Link href="/plans/?picks=1" className="section-link">See all picks <ArrowRight size={14} aria-hidden="true" /></Link>
           </div>
-          <div className="provider-strip" aria-label="Providers in the Sinyal directory">
-            {allProviders.map(({ provider, plans }) => (
-              <Link key={provider.id} href={`/providers/${provider.id}/`} className="provider-tile">
-                <div className="provider-tile-top"><ProviderMark provider={provider} size="md" /><span className="provider-tile-arrow"><ArrowUpRight size={14} aria-hidden="true" /></span></div>
-                <div><h3>{provider.name}</h3><p>{provider.typeLabel}</p></div>
-                <div className="provider-tile-meta"><span>{plans.length} {plans.length === 1 ? "plan" : "plans"}</span><span>from {formatRM(Math.min(...plans.map(effectivePrice)))}</span></div>
-              </Link>
+          <div className="picks-grid">
+            {editorPicks.map((pick, idx) => {
+              const plan = getPlanById(pick.planId);
+              if (!plan) return null;
+              const provider = getProvider(plan.providerId);
+              return (
+                <Link key={pick.planId} href={`/plans/${plan.id}/`} className="pick-card">
+                  <div className={`pick-art pick-art-${idx % 4}`}>
+                    <span className="pick-art-title">{pick.label}</span>
+                    <div className="pick-mini-card">
+                      <div>
+                        <span className="pick-mini-name">{provider?.name} · {plan.name}</span>
+                        <span className="pick-mini-data">{plan.category === "fibre" ? `${plan.downloadMbps}Mbps FTTH` : plan.dataShort}</span>
+                      </div>
+                      <span className="pick-mini-price">{formatRM(effectivePrice(plan))}</span>
+                    </div>
+                  </div>
+                  <div className="pick-body">
+                    <h3>{pick.kicker}</h3>
+                    <p>{pick.reason}</p>
+                    <span className="pick-cta">Read full breakdown <ChevronRight size={14} aria-hidden="true" /></span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="section-block">
+        <div className="container">
+          <div className="section-header-row">
+            <div>
+              <h2 className="section-title">Malaysia Dual-5G, Fibre &amp; Satellite Network Map</h2>
+              <p className="section-sub">A brand logo isn’t always the tower owner — see who runs ULTRA5G, DNB 5G-Advanced, FTTH and Starlink in December 2026.</p>
+            </div>
+            <Link href="/providers/" className="section-link">All {stats.providers} providers <ArrowRight size={14} aria-hidden="true" /></Link>
+          </div>
+          <div className="network-grid">
+            {catalog.networks.map((net) => {
+              const brands = getProvidersByNetwork(net.id);
+              return (
+                <div key={net.id} className="network-card">
+                  <div className="network-card-top">
+                    <h3 className="network-name">
+                      <span className="network-dot" style={{ background: net.color }} aria-hidden="true" />
+                      {net.name}
+                    </h3>
+                    <span className="network-tech">{net.coverageStat ?? net.technology}</span>
+                  </div>
+                  <p className="network-summary">{net.summary}</p>
+                  <div className="network-brand-pills">
+                    {brands.map((brand) => (
+                      <Link key={brand.id} href={`/providers/${brand.id}/`} className="network-brand-pill">
+                        <ProviderLogo provider={brand} size="sm" />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="section-block">
+        <div className="container">
+          <div className="section-header-row">
+            <div>
+              <h2 className="section-title">Guides &amp; Port-Out Resources</h2>
+              <p className="section-sub">Plain-English Malaysian guides on switching telcos (MNP), 5G SA vs NSA, and fibre vs 5G home.</p>
+            </div>
+            <Link href="/guides/" className="section-link">All {allGuides.length} guides <ArrowRight size={14} aria-hidden="true" /></Link>
+          </div>
+          <div className="guides-grid">
+            {coreGuides.map((guide) => (
+              <GuideCard key={guide.slug} guide={guide} />
             ))}
           </div>
+          {portOutGuide && (
+            <div className="spotlight-banner" style={{ marginTop: 18 }}>
+              <div className="spotlight-copy">
+                <span className="meta-pill is-top-pick">MNP Switching Guide</span>
+                <h3>{portOutGuide.title}</h3>
+                <p>{portOutGuide.excerpt}</p>
+              </div>
+              <Link href={`/guides/${portOutGuide.slug}/`} className="btn btn-primary">
+                Read MNP Checklist <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
-      <section className="section guides-section" aria-labelledby="guides-title">
+      <section className="section-block">
         <div className="container">
-          <div className="home-section-head">
-            <div><span className="eyebrow">Read before you sign</span><h2 id="guides-title">Guides &amp; Resources</h2><p>No jargon and no sales pitch. Clear explanations of the things that decide whether a plan feels cheap six months later.</p></div>
-            <Link href="/guides/" className="text-link">All guides <ArrowRight size={15} aria-hidden="true" /></Link>
-          </div>
-          <div className="guide-grid">
-            {homeGuides.map((guide) => <GuideCard key={guide.slug} guide={guide} />)}
-          </div>
-        </div>
-      </section>
-
-      <section className="section author-section" aria-labelledby="author-title">
-        <div className="container">
-          <div className="author-panel">
-            <div className="author-copy">
-              <span className="author-avatar"><LogoMark size={54} /></span>
-              <div>
-                <span className="eyebrow">Independent by design</span>
-                <h2 id="author-title">Hi, we’re Sinyal.</h2>
-                <p>We built Sinyal to make Malaysian mobile, 5G home and fibre plans easier to compare. Every plan is normalised into the same fields, every listing links to its source, and no provider pays for placement or an editors’ pick.</p>
-                <div className="author-actions">
-                  <Link href="/methodology/" className="btn btn-blue">How We Research <ArrowRight size={15} aria-hidden="true" /></Link>
-                  <Link href="/about/" className="btn btn-outline">About Sinyal</Link>
-                </div>
+          <div className="about-strip">
+            <div>
+              <span className="meta-pill is-top-pick" style={{ marginBottom: 10, display: "inline-block" }}>
+                <ShieldCheck size={12} style={{ display: "inline", marginRight: 4 }} aria-hidden="true" /> Independent &amp; Open Data
+              </span>
+              <h2 className="section-title" style={{ marginTop: 6 }}>Built to save Malaysians money on telco bills.</h2>
+              <p style={{ color: "var(--text-soft)", margin: "8px 0 18px" }}>
+                Every plan is normalised into identical fields — standard vs promo price, 6% SST, 5G SA/NSA mode, router rules, upload speeds and direct official source links. Closed telcos like Yoodo and Altel consumer prepaid are clearly flagged so you never compare dead tariffs.
+              </p>
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                <Link href="/methodology/" className="btn btn-primary btn-sm">How We Verify Data</Link>
+                <Link href="/providers/#closed-telcos" className="btn btn-secondary btn-sm">Closed Telcos Tracker</Link>
               </div>
             </div>
-            <div className="author-stats" aria-label="Sinyal at a glance">
-              <div className="author-stat"><strong>{stats.plans}</strong><span>plans compared</span></div>
-              <div className="author-stat"><strong>{stats.providers}</strong><span>providers tracked</span></div>
-              <div className="author-stat"><strong>{stats.sources}</strong><span>source links cited</span></div>
-              <div className="author-stat"><strong>{stats.categories}</strong><span>connection categories</span></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="cta-section">
-        <div className="container">
-          <div className="cta-band">
-            <div className="cta-copy">
-              <span className="eyebrow no-rule">Ready when you are</span>
-              <h2>Stop guessing. Start comparing.</h2>
-              <p>Filter by budget, data, contract and must-haves. Shortlist up to three plans and see exactly where they differ.</p>
-            </div>
-            <div className="cta-actions">
-              <Link href="/plans/" className="btn btn-white btn-lg">Compare Plans <ArrowRight size={17} aria-hidden="true" /></Link>
-              <Link href="/plans/?category=fibre" className="btn btn-outline-light btn-lg">Explore Fibre</Link>
+            <div className="about-stats-grid">
+              <div className="stat-box"><strong>{stats.plans}</strong><span>Verified plans</span></div>
+              <div className="stat-box"><strong>{stats.activeProviders}</strong><span>Active providers</span></div>
+              <div className="stat-box"><strong>{stats.closedProviders}</strong><span>Closed brands tracked</span></div>
+              <div className="stat-box"><strong>{stats.sources}</strong><span>Official source links</span></div>
             </div>
           </div>
         </div>

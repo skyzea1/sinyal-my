@@ -4,7 +4,8 @@ export type Category = (typeof CATEGORIES)[number];
 export const CONFIDENCE_LEVELS = ["verified-official", "supplied-lead", "needs-review"] as const;
 export type Confidence = (typeof CONFIDENCE_LEVELS)[number];
 
-export type ProviderKind = "mno" | "mvno" | "fibre";
+export type ProviderKind = "mno" | "mvno" | "fibre" | "satellite";
+export type ProviderStatus = "active" | "partner" | "dormant";
 
 export interface Network {
   id: string;
@@ -12,6 +13,7 @@ export interface Network {
   shortName: string;
   operator: string;
   technology: string;
+  coverageStat?: string;
   summary: string;
   description: string;
   color: string;
@@ -32,6 +34,7 @@ export interface Provider {
   color: string;
   softColor: string;
   kind: ProviderKind;
+  status?: ProviderStatus;
   typeLabel: string;
   networkIds: string[];
   tagline: string;
@@ -42,6 +45,17 @@ export interface Provider {
   sources: ProviderSource[];
 }
 
+export interface ClosedProvider {
+  id: string;
+  name: string;
+  closedDate: string;
+  formerHost: string;
+  status: string;
+  reason: string;
+  migrationNote: string;
+  replacementProviderId: string;
+}
+
 export interface Plan {
   id: string;
   providerId: string;
@@ -49,7 +63,11 @@ export interface Plan {
   name: string;
   price: number;
   promoPrice?: number | null;
+  promoMonths?: number | null;
   priceNote?: string;
+  billingCycle?: "monthly" | "annual";
+  annualPrice?: number | null;
+  sstIncluded?: boolean;
   dataSummary: string;
   dataGb: number | null;
   dataUnlimited: boolean;
@@ -66,6 +84,14 @@ export interface Plan {
   contractMonths: number | null;
   networkId: string;
   is5g: boolean;
+  fiveGMode?: string;
+  routerPolicy?: string;
+  region?: string;
+  linesIncluded?: number;
+  esimAvailable?: boolean;
+  routerIncluded?: string;
+  installationFee?: string;
+  fupSummary?: string;
   downloadMbps?: number | null;
   uploadMbps?: number | null;
   tagline: string;
@@ -90,6 +116,7 @@ export interface Catalog {
   meta: CatalogMeta;
   networks: Network[];
   providers: Provider[];
+  closedProviders?: ClosedProvider[];
   plans: Plan[];
 }
 
@@ -107,42 +134,47 @@ export const CATEGORY_META: Record<Category, CategoryMeta> = {
     label: "Prepaid",
     plural: "Prepaid plans",
     eyebrow: "Pay as you go",
-    description: "No monthly bill. Top up, stay in control, and switch when you need to.",
-    color: "#B84317",
+    description: "Zero contract lock-in. Top up monthly or grab a 365-day backup SIM.",
+    color: "#FF6A00",
     softColor: "#FFF0E7",
   },
   postpaid: {
     label: "Postpaid",
     plural: "Postpaid plans",
-    eyebrow: "Bill with extras",
-    description: "More data, roaming and device perks in exchange for a monthly commitment.",
-    color: "#314FC4",
+    eyebrow: "Monthly bill + perks",
+    description: "Huge data pools, family multi-line shares, global roaming and streaming extras.",
+    color: "#3B9EFF",
     softColor: "#EDF0FF",
   },
   home5g: {
-    label: "5G Home",
-    plural: "5G home broadband",
-    eyebrow: "Wireless home internet",
-    description: "A 5G router or SIM for home internet — quick to set up where fibre is not available.",
-    color: "#5B32B5",
+    label: "5G & Wireless",
+    plural: "5G & wireless home broadband",
+    eyebrow: "Plug-and-play home internet",
+    description: "5G home routers, SIM-only plans and Starlink satellite where fibre cannot reach.",
+    color: "#8B5CF6",
     softColor: "#F2ECFF",
   },
   fibre: {
     label: "Fibre",
     plural: "Fibre broadband",
-    eyebrow: "Wired home internet",
-    description: "Fast, stable and built for streaming, gaming and working from home.",
-    color: "#086B57",
+    eyebrow: "Fixed FTTH home internet",
+    description: "Low-latency wired broadband from 50Mbps to 2Gbps across 8 Malaysian ISPs.",
+    color: "#10B981",
     softColor: "#E6F7F1",
   },
 };
 
 export const FEATURE_FILTERS = [
-  { key: "unlimited", label: "Unlimited data", help: "No high-speed data cap" },
-  { key: "5g", label: "5G network", help: "Plan explicitly includes 5G" },
-  { key: "hotspot", label: "Hotspot / Wi-Fi", help: "Hotspot allowed or home Wi-Fi included" },
-  { key: "roaming", label: "Roaming included", help: "At least one roaming benefit listed" },
-  { key: "calls", label: "Calls included", help: "Voice calls included in the plan" },
+  { key: "unlimited", label: "Unlimited data", help: "No fixed high-speed GB cap" },
+  { key: "5g", label: "5G network", help: "Includes 5G radio access" },
+  { key: "5g-sa", label: "5G SA / 5G-A", help: "Native 5G Standalone or 5G-Advanced" },
+  { key: "hotspot", label: "Hotspot / Router", help: "Hotspot allowed or router included" },
+  { key: "router-ok", label: "Router / MiFi OK", help: "Dedicated home plan or router-permitted SIM" },
+  { key: "esim", label: "eSIM ready", help: "Provider supports eSIM activation" },
+  { key: "roaming", label: "Roaming included", help: "Bundled regional or global roaming" },
+  { key: "no-fup", label: "No FUP on 5G", help: "Advertised uncapped 5G without FUP throttling" },
+  { key: "promo", label: "Active promo", help: "Discounted below standard monthly rate" },
+  { key: "calls", label: "Calls included", help: "Bundled local voice minutes or unlimited calls" },
 ] as const;
 
 export type FeatureKey = (typeof FEATURE_FILTERS)[number]["key"];
@@ -151,9 +183,12 @@ export const SORT_OPTIONS = [
   { key: "recommended", label: "Recommended" },
   { key: "price-asc", label: "Price: low to high" },
   { key: "price-desc", label: "Price: high to low" },
-  { key: "data-desc", label: "Most data" },
+  { key: "data-desc", label: "Most data / speed" },
+  { key: "value-desc", label: "Best value (GB or Mbps / RM)" },
   { key: "name-asc", label: "Name: A to Z" },
 ] as const;
 
 export type SortKey = (typeof SORT_OPTIONS)[number]["key"];
 export type ContractFilter = "any" | "no-contract" | "contract";
+export type BillingCycleFilter = "any" | "monthly" | "annual";
+export type RegionFilter = "any" | "nationwide" | "borneo";

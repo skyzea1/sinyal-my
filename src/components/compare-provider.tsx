@@ -1,10 +1,10 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { addCompareId, parseCompareParam, removeCompareId } from "@/lib/compare";
+import { addCompareId, MAX_COMPARE, parseCompareParam, removeCompareId } from "@/lib/compare";
 import { catalog, getPlanById } from "@/lib/catalog";
 
-const STORAGE_KEY = "sinyal-compare-v1";
+const STORAGE_KEY = "sinyal-compare-v2";
 const validIds = new Set(catalog.plans.map((plan) => plan.id));
 
 interface CompareContextValue {
@@ -29,12 +29,12 @@ export function CompareProvider({ children }: { children: ReactNode }) {
   const showNotice = useCallback((message: string) => {
     setNotice(message);
     if (noticeTimer.current) clearTimeout(noticeTimer.current);
-    noticeTimer.current = setTimeout(() => setNotice(null), 2800);
+    noticeTimer.current = setTimeout(() => setNotice(null), 2600);
   }, []);
 
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem("sinyal-compare-v1");
       if (raw) {
         const parsed: unknown = JSON.parse(raw);
         if (Array.isArray(parsed)) {
@@ -43,7 +43,7 @@ export function CompareProvider({ children }: { children: ReactNode }) {
         }
       }
     } catch {
-      // Storage can be unavailable in private browsing; the tray still works in memory.
+      // Ignore storage failures
     }
     setHydrated(true);
     return () => {
@@ -56,19 +56,25 @@ export function CompareProvider({ children }: { children: ReactNode }) {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     } catch {
-      // Ignore write failures; comparison remains available for this page view.
+      // Ignore write failures
     }
   }, [items, hydrated]);
 
   const toggle = useCallback((id: string) => {
+    if (items.includes(id)) {
+      setItems(removeCompareId(items, id));
+      const plan = getPlanById(id);
+      showNotice(`${plan?.name ?? "Plan"} removed from comparison.`);
+      return;
+    }
     const result = addCompareId(items, id);
     if (!result.added) {
-      showNotice(result.reason === "full" ? "You can compare up to 3 plans at once." : "That plan is already in your comparison.");
+      showNotice(`You can compare up to ${MAX_COMPARE} plans at once.`);
       return;
     }
     setItems(result.ids);
     const plan = getPlanById(id);
-    showNotice(`${plan?.name ?? "Plan"} added to compare.`);
+    showNotice(`${plan?.name ?? "Plan"} added to comparison.`);
   }, [items, showNotice]);
 
   const remove = useCallback((id: string) => {

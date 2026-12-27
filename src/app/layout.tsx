@@ -10,10 +10,10 @@ import { asset, siteDescription, siteName, siteOrigin, siteUrl } from "@/lib/sit
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
-  title: { default: "Sinyal — Compare Malaysian mobile, 5G home & fibre plans", template: "%s | Sinyal" },
+  title: { default: "Sinyal — Compare Malaysian Phone, 5G Home & Fibre Plans", template: "%s | Sinyal" },
   description: siteDescription,
   applicationName: siteName,
-  keywords: ["Malaysia mobile plans", "prepaid plans Malaysia", "postpaid Malaysia", "5G home broadband", "Malaysia fibre broadband", "U Mobile", "DNB", "Maxis", "CelcomDigi", "Unifi", "Yes 5G"],
+  keywords: ["Malaysia mobile plans", "prepaid plans Malaysia", "postpaid Malaysia", "5G home broadband", "Malaysia fibre broadband", "CelcomDigi Spark", "Astro Fibre", "Allo Fibre", "Starlink Malaysia", "U Mobile ULTRA5G", "DNB 5G", "Maxis", "Unifi", "Yes 5G", "TIME"],
   authors: [{ name: "Sinyal" }],
   creator: "Sinyal",
   publisher: "Sinyal",
@@ -25,14 +25,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_MY",
     siteName: siteName,
-    title: "Sinyal — Malaysian plans, made clear.",
+    title: "Sinyal — Compare Malaysian Mobile, 5G Home & Fibre Plans",
     description: siteDescription,
     url: `${siteUrl}/`,
     images: [{ url: asset("/og.png"), width: 1200, height: 630, alt: "Sinyal — compare Malaysian mobile, 5G home and fibre broadband plans" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Sinyal — Malaysian plans, made clear.",
+    title: "Sinyal — Compare Malaysian Mobile, 5G Home & Fibre Plans",
     description: siteDescription,
     images: [asset("/og.png")],
   },
@@ -42,13 +42,18 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#161616",
-  colorScheme: "dark",
+  themeColor: "#121214",
+  colorScheme: "dark light",
 };
+
+const themeInitScript = `(function(){try{var t=localStorage.getItem('sinyal-theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;}else{document.documentElement.dataset.theme='dark';}}catch(e){document.documentElement.dataset.theme='dark';}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-MY">
+    <html lang="en-MY" data-theme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body>
         <a className="skip-link" href="#main-content">Skip to content</a>
         <CompareProvider>

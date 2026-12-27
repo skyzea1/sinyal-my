@@ -1,22 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
-import {
-  ArrowRight, ArrowUpRight, CalendarDays, Check, CreditCard, Gauge, Globe2, Info, MapPin, Signal, Smartphone, Wifi,
-} from "lucide-react";
+import { ArrowUpRight, Award, Check, ChevronRight, Globe, Info, Phone, Radio, Router, ShieldCheck, Smartphone, Wifi } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CompareButton } from "@/components/compare-button";
 import { PlanCard } from "@/components/plan-card";
-import { ProviderMark } from "@/components/provider-mark";
-import {
-  catalog, effectivePrice, getNetwork, getPlanById, getProvider, getRelatedPlans, hasPromo,
-} from "@/lib/catalog";
+import { PlanCostCalculator } from "@/components/plan-cost-calculator";
+import { PlanStickyBar } from "@/components/plan-sticky-bar";
+import { ProviderLogo } from "@/components/provider-mark";
+import { catalog, effectivePrice, getNetwork, getPlanById, getProvider, getRelatedPlans, hasPromo } from "@/lib/catalog";
 import { formatContract, formatDate, formatRM, formatSpeed } from "@/lib/format";
-import { siteUrl } from "@/lib/site";
-import { CATEGORY_META, type Confidence } from "@/lib/types";
-
-export const dynamicParams = false;
+import { CATEGORY_META } from "@/lib/types";
 
 export function generateStaticParams() {
   return catalog.plans.map((plan) => ({ slug: plan.id }));
@@ -27,253 +21,308 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const plan = getPlanById(slug);
   if (!plan) return { title: "Plan not found" };
   const provider = getProvider(plan.providerId);
-  const category = CATEGORY_META[plan.category];
-  const title = `${plan.name} — ${provider?.name ?? "Provider"} ${category.label} plan`;
-  const description = `${plan.tagline} ${plan.dataSummary}; ${formatContract(plan.contractMonths)}; ${formatRM(effectivePrice(plan))}/month.`;
-  const url = `${siteUrl}/plans/${plan.id}/`;
   return {
-    title,
-    description,
-    alternates: { canonical: url },
-    openGraph: { title: `${title} | Sinyal`, description, url, type: "article" },
-    twitter: { card: "summary", title: `${title} | Sinyal`, description },
+    title: `${provider?.name ?? ""} ${plan.name} — Price, Specs & Cost Breakdown`,
+    description: plan.description,
   };
 }
-
-const CONFIDENCE: Record<Confidence, { label: string; short: string; className: string }> = {
-  "verified-official": { label: "Verified against an official source", short: "Official source", className: "confidence-badge" },
-  "supplied-lead": { label: "Compiled from supplied research lead", short: "Research lead", className: "confidence-badge is-lead" },
-  "needs-review": { label: "Needs further review", short: "Needs review", className: "confidence-badge is-review" },
-};
 
 export default async function PlanDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const plan = getPlanById(slug);
   if (!plan) notFound();
+
   const provider = getProvider(plan.providerId);
   const network = getNetwork(plan.networkId);
-  if (!provider) notFound();
-  const category = CATEGORY_META[plan.category];
-  const price = effectivePrice(plan);
+  const categoryMeta = CATEGORY_META[plan.category];
   const promo = hasPromo(plan);
-  const confidence = CONFIDENCE[plan.confidence];
-  const related = getRelatedPlans(plan, 3);
-  const reviewed = formatDate(catalog.meta.lastReviewed);
+  const price = effectivePrice(plan);
+  const isAnnual = plan.billingCycle === "annual" && typeof plan.annualPrice === "number";
+  const related = getRelatedPlans(plan, 4);
 
-  const specs = plan.category === "fibre"
+  const quickHighlights = plan.category === "fibre"
     ? [
-        { label: "Download speed", value: formatSpeed(plan.downloadMbps), icon: Gauge },
-        { label: "Upload speed", value: plan.uploadMbps ? formatSpeed(plan.uploadMbps) : "Not published", icon: Gauge },
-        { label: "Data allowance", value: plan.dataSummary, icon: Wifi },
-        { label: "Home Wi-Fi", value: plan.hotspotShort ?? plan.hotspotSummary, icon: Wifi },
-        { label: "Contract", value: formatContract(plan.contractMonths), icon: CalendarDays },
-        { label: "Network", value: network?.name ?? "Fibre", icon: Globe2 },
+        `${formatSpeed(plan.downloadMbps)} download / ${plan.uploadMbps ? formatSpeed(plan.uploadMbps) : "Check"} upload`,
+        plan.routerIncluded ?? plan.hotspotShort ?? "Router included",
+        plan.installationFee ?? "Free standard installation",
+        formatContract(plan.contractMonths),
       ]
-    : [
-        { label: "Data", value: plan.dataSummary, icon: Wifi },
-        { label: "Hotspot", value: plan.hotspotSummary, icon: Signal },
-        { label: "Calls", value: plan.callsSummary, icon: Smartphone },
-        { label: "Roaming", value: plan.roamingSummary, icon: Globe2 },
-        { label: "Contract", value: formatContract(plan.contractMonths), icon: CalendarDays },
-        { label: "Host network", value: network?.name ?? "Not stated", icon: Signal },
-        { label: "5G access", value: plan.is5g ? "5G included in this plan" : "Not confirmed as a 5G plan", icon: Signal },
-        { label: "Plan type", value: category.plural, icon: CreditCard },
-      ];
-
-  const finePrint: string[] = [];
-  if (plan.priceNote) finePrint.push(plan.priceNote);
-  if (plan.notes) finePrint.push(plan.notes);
-  if (plan.confidence !== "verified-official") finePrint.push("This listing comes from a research lead rather than a fully verified official page. Confirm the current price and inclusions with the provider before buying.");
-  if (plan.contractMonths && plan.contractMonths > 0) finePrint.push(`This plan carries a ${plan.contractMonths}-month contract. Check the early-termination charge and whether any promotional price changes during the term before signing up.`);
-  else if (plan.contractMonths === 0) finePrint.push("No lock-in is listed for the plan itself. Device instalments, router purchases or optional add-ons may carry separate terms.");
-  if (plan.category === "fibre") finePrint.push("Fibre availability, installation lead time and final in-home speed depend on your address and wiring. Wi-Fi performance also depends on your router and devices.");
-  else if (plan.category === "home5g") finePrint.push("5G home broadband performance depends on signal at your exact address and on network congestion. Check that the router is compatible with the host network and that the plan permits router use.");
-  else finePrint.push("Mobile plans are generally intended for phone and tablet use. Check the provider’s hotspot, router and MiFi rules before using the SIM as home internet.");
-  finePrint.push("Coverage and actual speeds vary by address, device and time of day. Prices are in Malaysian ringgit per month and were reviewed on " + reviewed + ". Promotions can end or change without notice.");
-
-  const buyList = plan.category === "fibre"
-    ? [
-        { label: "Download", value: formatSpeed(plan.downloadMbps) },
-        { label: "Upload", value: plan.uploadMbps ? formatSpeed(plan.uploadMbps) : "Not published" },
-        { label: "Contract", value: formatContract(plan.contractMonths) },
-        { label: "Home Wi-Fi", value: plan.hotspotShort ?? plan.hotspotSummary },
-      ]
-    : [
-        { label: "Data", value: plan.dataShort ?? plan.dataSummary },
-        { label: "Hotspot", value: plan.hotspotShort ?? plan.hotspotSummary },
-        { label: "Calls", value: plan.callsShort ?? plan.callsSummary },
-        { label: "Contract", value: formatContract(plan.contractMonths) },
-      ];
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Product",
-        name: plan.name,
-        description: plan.description,
-        category: category.plural,
-        brand: { "@type": "Brand", name: provider.name },
-        url: `${siteUrl}/plans/${plan.id}/`,
-        offers: {
-          "@type": "Offer",
-          price: price,
-          priceCurrency: "MYR",
-          url: plan.sourceUrl,
-          availability: "https://schema.org/InStock",
-        },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
-          { "@type": "ListItem", position: 2, name: "Plans", item: `${siteUrl}/plans/` },
-          { "@type": "ListItem", position: 3, name: plan.name, item: `${siteUrl}/plans/${plan.id}/` },
-        ],
-      },
-    ],
-  };
+    : plan.category === "home5g"
+      ? [
+          plan.dataShort ?? "Home broadband data",
+          plan.fiveGMode ?? "5G Home",
+          plan.hotspotShort ?? "Router terms",
+          formatContract(plan.contractMonths),
+        ]
+      : [
+          plan.dataShort ?? "Mobile data",
+          `Hotspot: ${plan.hotspotShort ?? "Check terms"}`,
+          plan.callsShort ?? "Voice calls",
+          `${plan.fiveGMode ?? "5G"} · ${formatContract(plan.contractMonths)}`,
+        ];
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <section className="detail-hero">
+      <section className="detail-hero-band">
         <div className="container">
-          <Breadcrumbs items={[
-            { label: "Plans", href: "/plans/" },
-            { label: category.plural, href: `/plans/?category=${plan.category}` },
-            { label: plan.name },
-          ]} />
-          <div className="detail-top">
-            <article className="detail-main-card" style={{ "--detail-glow": category.softColor } as CSSProperties}>
-              <div className="detail-provider-row">
-                <ProviderMark provider={provider} size="lg" />
-                <Link href={`/providers/${provider.id}/`} className="provider-name">{provider.name}</Link>
-                <span className="detail-pill network-pill">{network?.shortName ?? "Plan"}</span>
-                <span className={`detail-pill category-${plan.category}`}>{category.label}</span>
+          <Breadcrumbs
+            items={[
+              { label: "Plans", href: "/plans/" },
+              { label: categoryMeta.label, href: `/plans/?category=${plan.category}` },
+              { label: plan.name },
+            ]}
+          />
+
+          <div className="detail-hero-grid">
+            <div>
+              <div className="detail-title-row">
+                {provider && <ProviderLogo provider={provider} size="lg" />}
+                <span className="meta-pill">{categoryMeta.label}</span>
+                {plan.featured && <span className="meta-pill is-top-pick">★ Top Pick</span>}
+                {plan.fiveGMode && /SA|5G-A/i.test(plan.fiveGMode) && (
+                  <span className="meta-pill is-sa">{plan.fiveGMode}</span>
+                )}
+                {plan.billingCycle === "annual" && <span className="meta-pill is-region">365-Day Annual</span>}
               </div>
-              <h1>{plan.name}</h1>
-              <p className="detail-tagline">{plan.tagline}</p>
-              <p className="detail-description">{plan.description}</p>
-              {plan.bestFor.length > 0 && (
-                <div className="best-for-row">
-                  {plan.bestFor.map((item) => <span className="best-for-chip" key={item}><Check size={12} strokeWidth={2.6} aria-hidden="true" /> {item}</span>)}
+
+              <h1 className="detail-h1">{plan.name}</h1>
+              <p className="detail-summary">{plan.tagline}</p>
+
+              <div className="detail-meta-strip">
+                <div className="detail-meta-item">
+                  <small>Network</small>
+                  <strong><Radio size={14} color={network?.color ?? "var(--accent)"} aria-hidden="true" /> {network?.name ?? plan.networkId}</strong>
                 </div>
-              )}
-            </article>
+                <div className="detail-meta-item">
+                  <small>Contract</small>
+                  <strong><ShieldCheck size={14} color="var(--green)" aria-hidden="true" /> {formatContract(plan.contractMonths)}</strong>
+                </div>
+                <div className="detail-meta-item">
+                  <small>Billing</small>
+                  <strong>{isAnnual ? "Annual (365 days)" : categoryMeta.label}</strong>
+                </div>
+                <div className="detail-meta-item">
+                  <small>Region</small>
+                  <strong>{plan.region ?? "Nationwide"}</strong>
+                </div>
+              </div>
+            </div>
 
             <aside className="detail-buy-box" aria-label="Plan price and actions">
-              <p className="buy-kicker">Monthly price</p>
-              <div className="buy-price">
-                <span className="amount">{formatRM(price)}</span>
-                <span className="per">/month</span>
-                {promo && <span className="was">{formatRM(plan.price)}</span>}
+              <div>
+                <div className="buy-box-price-row">
+                  <span className="buy-box-price">{isAnnual ? formatRM(plan.annualPrice) : formatRM(price)}</span>
+                  <span className="plan-card-unit">{isAnnual ? `/year (${formatRM(price)}/mo)` : "/month"}</span>
+                  {promo && !isAnnual && <span className="plan-card-rrp">{formatRM(plan.price)}</span>}
+                </div>
+                <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "var(--text-muted)" }}>
+                  {plan.priceNote ?? (plan.sstIncluded ? "Prepaid rate (tax inclusive/exempt)" : "Standard listed rate · excludes 6% SST")}
+                </p>
               </div>
-              <p className="buy-note">{plan.priceNote ?? (promo ? "Promotional price listed by the provider." : "Standard monthly price listed by the provider.")}</p>
-              <dl className="buy-list">
-                {buyList.map((item) => (
-                  <div className="buy-list-item" key={item.label}><dt>{item.label}</dt><dd><strong>{item.value}</strong></dd></div>
+
+              <ul className="buy-box-highlights">
+                {quickHighlights.map((item) => (
+                  <li key={item}><Check size={15} aria-hidden="true" /> <span>{item}</span></li>
                 ))}
-              </dl>
-              <div className="buy-actions">
-                <a href={provider.officialUrl} target="_blank" rel="noopener noreferrer" className="btn btn-lime btn-block">Visit {provider.name} <ArrowUpRight size={16} aria-hidden="true" /></a>
-                <CompareButton planId={plan.id} planName={plan.name} tone="dark" />
+              </ul>
+
+              <div className="buy-box-actions">
+                <a href={plan.sourceUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-block">
+                  Visit {provider?.name ?? "Provider"} <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+                <CompareButton planId={plan.id} planName={plan.name} variant="primary" />
               </div>
-              <p className="buy-source">Prices reviewed {reviewed} · <a href={plan.sourceUrl} target="_blank" rel="noopener noreferrer">View source</a></p>
+
+              <div className="buy-box-source">
+                Reviewed {formatDate(catalog.meta.lastReviewed)} · <a href={plan.sourceUrl} target="_blank" rel="noopener noreferrer">Official source</a>
+              </div>
             </aside>
           </div>
         </div>
       </section>
 
-      <section className="detail-body">
-        <div className="container">
-          <nav className="detail-tabs" aria-label="Plan sections">
-            <a href="#overview" className="detail-tab is-active">Overview</a>
-            <a href="#what-you-get" className="detail-tab">Plan Details</a>
-            <a href="#why-stands-out" className="detail-tab">Highlights</a>
-            <a href="#before-sign-up" className="detail-tab">Before You Sign Up</a>
-          </nav>
-          <div className="detail-content">
-            <div className="detail-sections">
-              <section className="detail-section" id="overview" aria-labelledby="what-you-get">
-                <h2 id="what-you-get">What you get</h2>
-                <p>The numbers and terms that shape this plan, normalised so you can compare it fairly.</p>
-                <dl className="detail-spec-grid">
-                  {specs.map((spec) => {
-                    const Icon = spec.icon;
-                    return (
-                      <div className="detail-spec" key={spec.label}>
-                        <dt className="detail-spec-label"><Icon size={13} aria-hidden="true" /> {spec.label}</dt>
-                        <dd className="detail-spec-value">{spec.value}</dd>
-                      </div>
-                    );
-                  })}
-                </dl>
-              </section>
+      <nav className="detail-anchor-bar" aria-label="Plan page sections">
+        <div className="container detail-anchor-inner">
+          <a href="#overview" className="detail-anchor-link">Description</a>
+          <a href="#plan-details" className="detail-anchor-link">Plan Details</a>
+          <a href="#cost-breakdown" className="detail-anchor-link">Cost Breakdown</a>
+          <a href="#coverage" className="detail-anchor-link">Network &amp; Coverage</a>
+          <a href="#related" className="detail-anchor-link">Related Plans</a>
+        </div>
+      </nav>
 
-              <section className="detail-section" id="why-stands-out" aria-labelledby="why-stands-out">
-                <h2 id="why-stands-out">Why it stands out</h2>
-                <p>The extras and inclusions that make this option worth a closer look.</p>
-                <ul className="perk-list">
-                  {plan.perks.length > 0 ? plan.perks.map((perk) => (
-                    <li key={perk}><Check size={16} strokeWidth={2.5} aria-hidden="true" /><span>{perk}</span></li>
-                  )) : <li><Info size={16} aria-hidden="true" /><span>See the provider page for the full list of inclusions.</span></li>}
-                </ul>
-              </section>
+      <div className="container detail-main" style={{ paddingBottom: 24 }}>
+        {plan.featured && (
+          <div className="award-banner">
+            <span className="award-icon"><Award size={22} aria-hidden="true" /></span>
+            <div>
+              <h3>Sinyal Top Pick — Late 2026</h3>
+              <p>Selected for strong real-world ringgit value, transparent contract terms and verified network performance in Malaysia.</p>
+            </div>
+          </div>
+        )}
 
-              <section className="detail-section" id="before-sign-up" aria-labelledby="before-sign-up">
-                <h2 id="before-sign-up">Before you sign up</h2>
-                <p>The fine print worth checking, especially if this is a promotional plan or a long contract.</p>
-                <ul className="fine-print-list">
-                  {finePrint.map((line) => <li key={line}><Info size={15} aria-hidden="true" /><span>{line}</span></li>)}
-                </ul>
-                <div className="source-box" id="source">
-                  <div className="source-box-text">
-                    <strong>Source &amp; confidence</strong>
-                    Compiled from {provider.name}’s plan page, reviewed {reviewed}. {confidence.label}.
-                  </div>
-                  <span className={confidence.className}>{confidence.short}</span>
-                </div>
-                <p style={{ marginTop: 14, fontSize: "0.78rem" }}><a className="inline-link" href={plan.sourceUrl} target="_blank" rel="noopener noreferrer">Open the source for this plan <ArrowUpRight size={12} aria-hidden="true" style={{ display: "inline", verticalAlign: "-1px" }} /></a></p>
-              </section>
+        <section id="overview" className="detail-section">
+          <h2>Description</h2>
+          <p style={{ color: "var(--text-soft)", fontSize: 15.5, lineHeight: 1.7 }}>{plan.description}</p>
+          {plan.notes && (
+            <div className="guide-callout">
+              <strong><Info size={14} style={{ display: "inline", marginRight: 6 }} aria-hidden="true" />Before You Sign Up</strong>
+              <p>{plan.notes}</p>
+            </div>
+          )}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
+            {plan.bestFor.map((tag) => (
+              <span key={tag} className="meta-pill is-sa">✓ Best for: {tag}</span>
+            ))}
+          </div>
+        </section>
+
+        <section id="plan-details" className="detail-section">
+          <h2>Plan Details</h2>
+          <div className="spec-table-card">
+            <div className="spec-group-heading">Term &amp; Billing</div>
+            <div className="spec-table-row">
+              <span className="spec-table-key"><ShieldCheck size={15} aria-hidden="true" /> Contract</span>
+              <span className="spec-table-val">{formatContract(plan.contractMonths)}</span>
+            </div>
+            <div className="spec-table-row">
+              <span className="spec-table-key">Billing Cycle</span>
+              <span className="spec-table-val">{isAnnual ? `Annual 365-day pass (RM${plan.annualPrice}/year)` : "Monthly / 30-day recurring"}</span>
+            </div>
+            <div className="spec-table-row">
+              <span className="spec-table-key">Lines Included</span>
+              <span className="spec-table-val">{plan.linesIncluded ?? 1} {(plan.linesIncluded ?? 1) === 1 ? "line" : "lines"}</span>
             </div>
 
-            <aside className="profile-aside">
-              <div className="aside-card">
-                <h3>Put it head-to-head</h3>
-                <p style={{ marginBottom: 14 }}>Add this plan to your shortlist, then compare it with any other mobile, 5G home or fibre option.</p>
-                <CompareButton planId={plan.id} planName={plan.name} tone="light" />
-                <Link href="/compare/" className="text-link" style={{ marginTop: 13 }}>Open comparison <ArrowRight size={14} aria-hidden="true" /></Link>
-              </div>
-              <div className="aside-card">
-                <h3>About {provider.name}</h3>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-                  <ProviderMark provider={provider} size="md" />
-                  <div><strong style={{ display: "block", fontSize: "0.88rem", letterSpacing: "-0.015em" }}>{provider.typeLabel}</strong><span style={{ fontSize: "0.72rem", color: "#6b7e8b" }}>{network?.name ?? "Fibre broadband"}</span></div>
+            <div className="spec-group-heading">Data, Speed &amp; Network</div>
+            <div className="spec-table-row">
+              <span className="spec-table-key"><Radio size={15} aria-hidden="true" /> Host Network</span>
+              <span className="spec-table-val">{network?.name ?? plan.networkId} ({plan.fiveGMode ?? network?.technology})</span>
+            </div>
+            {plan.category === "fibre" ? (
+              <>
+                <div className="spec-table-row">
+                  <span className="spec-table-key">Download Speed</span>
+                  <span className="spec-table-val">{formatSpeed(plan.downloadMbps)}</span>
                 </div>
-                <p>{provider.tagline}</p>
-                <Link href={`/providers/${provider.id}/`} className="text-link" style={{ marginTop: 13 }}>Provider profile <ArrowUpRight size={14} aria-hidden="true" /></Link>
+                <div className="spec-table-row">
+                  <span className="spec-table-key">Upload Speed</span>
+                  <span className="spec-table-val">{plan.uploadMbps ? formatSpeed(plan.uploadMbps) : "Not published"}</span>
+                </div>
+              </>
+            ) : (
+              <div className="spec-table-row">
+                <span className="spec-table-key">Data &amp; Speed</span>
+                <span className="spec-table-val">{plan.dataSummary}</span>
               </div>
-              <div className="aside-card aside-tip">
-                <h3><MapPin size={16} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px", marginRight: 5 }} />Check your address</h3>
-                <p>National network maps are a guide, not a promise. Confirm coverage or fibre serviceability at your exact home and workplace before you commit.</p>
+            )}
+            <div className="spec-table-row">
+              <span className="spec-table-key">FUP / Throttling</span>
+              <span className="spec-table-val">{plan.fupSummary ?? "See provider terms"}</span>
+            </div>
+
+            <div className="spec-group-heading">Hotspot, Router &amp; Hardware</div>
+            <div className="spec-table-row">
+              <span className="spec-table-key"><Wifi size={15} aria-hidden="true" /> {plan.category === "fibre" ? "Wi-Fi Router" : "Hotspot / Router"}</span>
+              <span className="spec-table-val">{plan.hotspotSummary}</span>
+            </div>
+            <div className="spec-table-row">
+              <span className="spec-table-key"><Router size={15} aria-hidden="true" /> Device / Router Policy</span>
+              <span className="spec-table-val">{plan.routerPolicy ?? "Standard terms"}</span>
+            </div>
+            {plan.installationFee && (
+              <div className="spec-table-row">
+                <span className="spec-table-key">Installation / Hardware Fee</span>
+                <span className="spec-table-val">{plan.installationFee}</span>
               </div>
-            </aside>
+            )}
+
+            {plan.category !== "fibre" && plan.category !== "home5g" && (
+              <>
+                <div className="spec-group-heading">Calls, SIM &amp; International Roaming</div>
+                <div className="spec-table-row">
+                  <span className="spec-table-key"><Phone size={15} aria-hidden="true" /> Calls &amp; SMS</span>
+                  <span className="spec-table-val">{plan.callsSummary}</span>
+                </div>
+                <div className="spec-table-row">
+                  <span className="spec-table-key"><Smartphone size={15} aria-hidden="true" /> eSIM Support</span>
+                  <span className="spec-table-val">{plan.esimAvailable ? "eSIM & Physical SIM supported" : "Physical SIM"}</span>
+                </div>
+                <div className="spec-table-row">
+                  <span className="spec-table-key"><Globe size={15} aria-hidden="true" /> Roaming</span>
+                  <span className="spec-table-val">{plan.roamingSummary}</span>
+                </div>
+              </>
+            )}
+
+            <div className="spec-group-heading">Included Perks &amp; Highlights</div>
+            <div className="spec-table-row">
+              <span className="spec-table-key">Perks</span>
+              <span className="spec-table-val">
+                <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 4 }}>
+                  {plan.perks.map((perk) => <li key={perk}>{perk}</li>)}
+                </ul>
+              </span>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+
+        <section id="cost-breakdown" className="detail-section">
+          <h2>Full Cost &amp; Contract Breakdown</h2>
+          <p style={{ color: "var(--text-muted)", marginTop: -6, marginBottom: 14, fontSize: 14 }}>
+            Estimate your true total spend including promotional expiry, 6% SST and upfront hardware.
+          </p>
+          <PlanCostCalculator plan={plan} />
+        </section>
+
+        {network && provider && (
+          <section id="coverage" className="detail-section" style={{ marginBottom: 0 }}>
+            <h2>Network &amp; Coverage — {network.name}</h2>
+            <div className="coverage-stats-grid">
+              <div className="coverage-stat-box">
+                <strong>{network.operator}</strong>
+                <span>Infrastructure Operator</span>
+              </div>
+              <div className="coverage-stat-box">
+                <strong>{network.technology}</strong>
+                <span>Radio / Access Technology</span>
+              </div>
+              <div className="coverage-stat-box">
+                <strong>{network.coverageStat ?? plan.region ?? "Malaysia"}</strong>
+                <span>December 2026 Footprint</span>
+              </div>
+            </div>
+            <div className="network-card">
+              <p className="network-summary" style={{ color: "var(--text-soft)" }}>{network.description}</p>
+              <p className="network-summary"><strong>{provider.name} coverage note:</strong> {provider.coverageNote}</p>
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 4 }}>
+                <Link href={`/providers/${provider.id}/`} className="btn btn-secondary btn-sm">
+                  All {provider.name} Plans <ChevronRight size={14} aria-hidden="true" />
+                </Link>
+                <a href={provider.officialUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost-blue btn-sm">
+                  Check Official Coverage <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
 
       {related.length > 0 && (
-        <section className="related-section" aria-labelledby="related-title">
+        <section id="related" className="section-block" style={{ scrollMarginTop: 110 }}>
           <div className="container">
-            <div className="section-head">
-              <div className="head-copy"><span className="eyebrow">Similar plans</span><h2 id="related-title">Worth comparing too.</h2></div>
-              <Link href={`/plans/?category=${plan.category}`} className="text-link">More {category.plural.toLowerCase()} <ArrowRight size={15} aria-hidden="true" /></Link>
+            <h2 className="section-title">Similar {categoryMeta.plural}</h2>
+            <div className="plan-grid">
+              {related.map((item) => (
+                <PlanCard key={item.id} plan={item} />
+              ))}
             </div>
-            <div className="plan-grid">{related.map((item) => <PlanCard key={item.id} plan={item} />)}</div>
           </div>
         </section>
       )}
+
+      <PlanStickyBar plan={plan} provider={provider} network={network} price={price} />
     </>
   );
 }
