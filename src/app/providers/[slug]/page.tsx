@@ -1,19 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Check, Info, MapPin } from "lucide-react";
-import type { CSSProperties } from "react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { PlanCard } from "@/components/plan-card";
-import { ProviderMark } from "@/components/provider-mark";
-import {
-  catalog, getNetwork, getPlansByProvider, getProvider, getProviderFromPrice, getProvidersByNetwork,
-} from "@/lib/catalog";
+import { ProviderLogo } from "@/components/provider-mark";
+import { catalog, getNetwork, getPlansByProvider, getProvider, getProviderFromPrice } from "@/lib/catalog";
 import { formatRM } from "@/lib/format";
-import { siteUrl } from "@/lib/site";
 import { CATEGORIES, CATEGORY_META } from "@/lib/types";
-
-export const dynamicParams = false;
 
 export function generateStaticParams() {
   return catalog.providers.map((provider) => ({ slug: provider.id }));
@@ -23,127 +17,94 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const provider = getProvider(slug);
   if (!provider) return { title: "Provider not found" };
-  const url = `${siteUrl}/providers/${provider.id}/`;
-  const description = `${provider.tagline} ${provider.description}`.slice(0, 300);
-  return {
-    title: `${provider.name} plans, network & profile`,
-    description,
-    alternates: { canonical: url },
-    openGraph: { title: `${provider.name} — network & plans | Sinyal`, description, url, type: "profile" },
-  };
+  return { title: `${provider.name} Plans, Coverage & Network`, description: provider.tagline };
 }
 
-export default async function ProviderProfilePage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ProviderDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const provider = getProvider(slug);
   if (!provider) notFound();
-  const plans = getPlansByProvider(provider.id);
-  const from = getProviderFromPrice(provider.id);
-  const networks = provider.networkIds.map((id) => getNetwork(id)).filter((network) => Boolean(network));
-  const groups = CATEGORIES.map((category) => ({ category, plans: plans.filter((plan) => plan.category === category) })).filter((group) => group.plans.length > 0);
-  const related = Array.from(new Set(provider.networkIds.flatMap((networkId) => getProvidersByNetwork(networkId).map((item) => item.id))))
-    .filter((id) => id !== provider.id)
-    .map((id) => getProvider(id))
-    .filter((item): item is NonNullable<typeof item> => Boolean(item))
-    .slice(0, 5);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: provider.name,
-    url: provider.officialUrl,
-    description: provider.tagline,
-    sameAs: [provider.officialUrl],
-  };
+  const plans = getPlansByProvider(provider.id);
+  const minPrice = getProviderFromPrice(provider.id);
+  const networks = provider.networkIds.map((id) => getNetwork(id)).filter((n): n is NonNullable<typeof n> => Boolean(n));
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <div className="container" style={{ paddingTop: 24 }}>
-        <section className="profile-hero" style={{ "--brand": provider.color } as CSSProperties} aria-labelledby="provider-title">
-          <Breadcrumbs items={[{ label: "Providers", href: "/providers/" }, { label: provider.name }]} />
-          <div className="profile-main">
+      <section className="detail-hero-band">
+        <div className="container">
+          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Providers", href: "/providers/" }, { label: provider.name }]} />
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 20, flexWrap: "wrap" }}>
             <div>
-              <div className="profile-identity">
-                <ProviderMark provider={provider} size="xl" />
-                <div>
-                  <p className="profile-kicker">{provider.typeLabel}<span className="dot" aria-hidden="true" />{networks.map((network) => network?.shortName).join(" · ")}</p>
-                  <h1 id="provider-title">{provider.name}</h1>
-                </div>
+              <div className="detail-title-row">
+                <ProviderLogo provider={provider} size="lg" />
+                <span className={`provider-status-pill ${provider.status === "dormant" ? "is-dormant" : "is-active"}`}>
+                  {provider.status === "dormant" ? "Dormant / Legacy" : provider.status === "partner" ? "Community Partner" : "Active"}
+                </span>
               </div>
-              <p className="profile-tagline">{provider.tagline}</p>
+              <h1 className="detail-h1">{provider.name}</h1>
+              <p className="detail-summary">{provider.tagline}</p>
             </div>
-            <div className="profile-actions">
-              <a href={provider.officialUrl} target="_blank" rel="noopener noreferrer" className="btn btn-lime">Visit official site <ArrowUpRight size={16} aria-hidden="true" /></a>
-            </div>
-          </div>
-          <div className="profile-stats">
-            <div className="profile-stat"><strong>{plans.length}</strong><span>{plans.length === 1 ? "plan" : "plans"} in the Sinyal catalog</span></div>
-            <div className="profile-stat"><strong>{from !== null ? formatRM(from) : "—"}</strong><span>lowest listed monthly price</span></div>
-            <div className="profile-stat"><strong>{groups.length || "—"}</strong><span>{groups.length === 1 ? "category covered" : "categories covered"}</span></div>
-            <div className="profile-stat"><strong>{networks.length}</strong><span>{networks.length === 1 ? "network family" : "network families"}</span></div>
-          </div>
-        </section>
-
-        <div className="profile-body">
-          <div className="profile-content">
-            <article className="content-card">
-              <span className="eyebrow">The big picture</span>
-              <h2 style={{ marginTop: 10 }}>Who they are and how they connect</h2>
-              <p>{provider.description}</p>
-              {networks.map((network) => network ? <p key={network.id}><strong>{network.name}:</strong> {network.description}</p> : null)}
-              {provider.kind === "mvno" && <p>As an MVNO, {provider.name} sets its own retail plans, prices and service while relying on a host operator’s radio network. That is why its coverage can mirror the host network while its speed caps, 5G access and extras may differ.</p>}
-            </article>
-
-            {groups.length > 0 ? groups.map((group) => (
-              <section className="profile-plan-group" key={group.category} aria-labelledby={`group-${group.category}`} style={{ marginTop: 34 }}>
-                <div className="group-heading">
-                  <div><span className="eyebrow">{CATEGORY_META[group.category].eyebrow}</span><h2 id={`group-${group.category}`} style={{ marginTop: 8 }}>{CATEGORY_META[group.category].plural}</h2></div>
-                  <span className="count">{group.plans.length} {group.plans.length === 1 ? "plan" : "plans"}</span>
-                </div>
-                <div className="plan-grid">{group.plans.map((plan) => <PlanCard key={plan.id} plan={plan} />)}</div>
-              </section>
-            )) : (
-              <div className="empty-state" style={{ marginTop: 28 }}>
-                <span className="empty-icon"><Info size={26} aria-hidden="true" /></span>
-                <h3>Plan lineup not catalogued yet.</h3>
-                <p>We have profiled {provider.name}, but we have not published a complete, source-checked plan lineup for this brand yet. Check the official site for current consumer offers — we would rather show a gap than guess a price.</p>
-                <a href={provider.officialUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">Check official site <ArrowUpRight size={16} aria-hidden="true" /></a>
-              </div>
-            )}
+            <a href={provider.officialUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+              Visit official site <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
           </div>
 
-          <aside className="profile-aside" aria-label="Provider notes and sources">
-            <div className="aside-card">
-              <h3>Good to know</h3>
-              <div className="highlight-list">
-                {provider.highlights.map((item) => <div className="highlight-item" key={item}><Check size={15} strokeWidth={2.5} aria-hidden="true" /><span>{item}</span></div>)}
-              </div>
-            </div>
-            <div className="aside-card">
-              <h3><MapPin size={16} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px", marginRight: 5 }} />Coverage &amp; availability</h3>
-              <p>{provider.coverageNote}</p>
-            </div>
-            <div className="aside-card">
-              <h3>Sources &amp; official links</h3>
-              <div className="aside-source-links">
-                {provider.sources.map((source) => (
-                  <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer"><span>{source.label}</span><ArrowUpRight size={13} aria-hidden="true" /></a>
-                ))}
-              </div>
-            </div>
-            {related.length > 0 && (
-              <div className="aside-card">
-                <h3>Same network family</h3>
-                <div className="aside-source-links">
-                  {related.map((item) => (
-                    <Link key={item.id} href={`/providers/${item.id}/`}><span>{item.name}</span><ArrowRight size={13} aria-hidden="true" /></Link>
-                  ))}
-                </div>
-              </div>
-            )}
-          </aside>
+          <div className="detail-meta-strip">
+            <div className="detail-meta-item"><small>Type</small><strong>{provider.typeLabel}</strong></div>
+            <div className="detail-meta-item"><small>Catalogued Plans</small><strong>{plans.length}</strong></div>
+            <div className="detail-meta-item"><small>Starting Price</small><strong>{minPrice ? `${formatRM(minPrice)}/mo` : "Not ranked"}</strong></div>
+            <div className="detail-meta-item"><small>Networks</small><strong>{networks.map((n) => n.shortName).join(" · ")}</strong></div>
+          </div>
         </div>
+      </section>
+
+      <div className="container" style={{ padding: "32px 20px 64px" }}>
+        <div className="network-grid" style={{ marginBottom: 36 }}>
+          <div className="network-card">
+            <h2 className="section-title" style={{ fontSize: 19 }}>Overview &amp; Infrastructure</h2>
+            <p className="network-summary" style={{ color: "var(--text-soft)" }}>{provider.description}</p>
+            <p className="network-summary"><strong>Coverage note:</strong> {provider.coverageNote}</p>
+          </div>
+          <div className="network-card">
+            <h2 className="section-title" style={{ fontSize: 19 }}>Key Highlights</h2>
+            <ul className="buy-box-highlights">
+              {provider.highlights.map((h) => (
+                <li key={h}><Check size={15} aria-hidden="true" /> <span>{h}</span></li>
+              ))}
+            </ul>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
+              {provider.sources.map((s) => (
+                <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+                  {s.label} <ArrowUpRight size={13} aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {plans.length === 0 ? (
+          <div className="spotlight-banner">
+            <div className="spotlight-copy">
+              <h3>No active plans ranked for {provider.name}</h3>
+              <p>{provider.description}</p>
+            </div>
+            <Link href="/plans/" className="btn btn-primary">Browse Active Plans</Link>
+          </div>
+        ) : (
+          CATEGORIES.map((cat) => {
+            const group = plans.filter((p) => p.category === cat);
+            if (group.length === 0) return null;
+            return (
+              <section key={cat} style={{ marginBottom: 36 }}>
+                <h2 className="section-title">{CATEGORY_META[cat].plural} ({group.length})</h2>
+                <div className="plan-grid">
+                  {group.map((plan) => <PlanCard key={plan.id} plan={plan} />)}
+                </div>
+              </section>
+            );
+          })
+        )}
       </div>
     </>
   );

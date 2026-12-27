@@ -1,16 +1,18 @@
 import rawCatalog from "@/data/catalog.json";
 import {
   CATEGORIES,
-  CATEGORY_META,
   FEATURE_FILTERS,
   SORT_OPTIONS,
+  type BillingCycleFilter,
   type Catalog,
   type Category,
+  type ClosedProvider,
   type ContractFilter,
   type FeatureKey,
   type Network,
   type Plan,
   type Provider,
+  type RegionFilter,
   type SortKey,
 } from "./types";
 
@@ -30,6 +32,14 @@ export function getPlanById(id: string): Plan | undefined {
 
 export function getProvider(id: string): Provider | undefined {
   return providerById.get(id);
+}
+
+export function getActiveProviders(): Provider[] {
+  return catalog.providers.filter((p) => (p.status ?? "active") === "active");
+}
+
+export function getClosedProviders(): ClosedProvider[] {
+  return catalog.closedProviders ?? [];
 }
 
 export function getNetwork(id: string): Network | undefined {
@@ -52,8 +62,12 @@ export function getPlansByCategory(category: Category): Plan[] {
   return catalog.plans.filter((plan) => plan.category === category);
 }
 
+export function getAnnualPlans(): Plan[] {
+  return catalog.plans.filter((plan) => plan.billingCycle === "annual");
+}
+
 export function getProvidersByNetwork(networkId: string): Provider[] {
-  return catalog.providers.filter((provider) => provider.networkIds.includes(networkId));
+  return catalog.providers.filter((provider) => provider.networkIds.includes(networkId) && (provider.status ?? "active") !== "dormant");
 }
 
 export function getCategoryCounts(): Record<Category, number> {
@@ -61,7 +75,7 @@ export function getCategoryCounts(): Record<Category, number> {
 }
 
 export function getMinPriceByCategory(category: Category): number | null {
-  const prices = getPlansByCategory(category).map(effectivePrice);
+  const prices = getPlansByCategory(category).filter((p) => p.billingCycle !== "annual").map(effectivePrice);
   return prices.length ? Math.min(...prices) : null;
 }
 
@@ -79,7 +93,9 @@ export function getCatalogStats() {
   return {
     plans: catalog.plans.length,
     providers: catalog.providers.length,
-    mobileProviders: catalog.providers.filter((provider) => provider.kind !== "fibre" && catalog.plans.some((plan) => plan.providerId === provider.id && plan.category !== "fibre")).length,
+    activeProviders: getActiveProviders().length,
+    closedProviders: getClosedProviders().length,
+    mobileProviders: catalog.providers.filter((provider) => provider.kind !== "fibre" && provider.kind !== "satellite" && catalog.plans.some((plan) => plan.providerId === provider.id && plan.category !== "fibre")).length,
     fibreProviders: new Set(catalog.plans.filter((plan) => plan.category === "fibre").map((plan) => plan.providerId)).size,
     categories: CATEGORIES.length,
     sources: sourceUrls.size,
@@ -93,6 +109,16 @@ export function parseCategory(value: string | null | undefined): Category | "all
 
 export function parseContract(value: string | null | undefined): ContractFilter {
   if (value === "no-contract" || value === "contract") return value;
+  return "any";
+}
+
+export function parseBillingCycle(value: string | null | undefined): BillingCycleFilter {
+  if (value === "monthly" || value === "annual") return value;
+  return "any";
+}
+
+export function parseRegion(value: string | null | undefined): RegionFilter {
+  if (value === "nationwide" || value === "borneo") return value;
   return "any";
 }
 
@@ -110,18 +136,29 @@ export function parseFeatures(value: string | null | undefined): FeatureKey[] {
 export interface PlanFilters {
   q?: string;
   category?: Category | "all";
+  network?: string;
   providers?: string[];
   maxPrice?: number | null;
   contract?: ContractFilter;
+  billingCycle?: BillingCycleFilter;
+  region?: RegionFilter;
   features?: FeatureKey[];
   sort?: SortKey;
   recommendedOrder?: string[];
 }
 
 export function getDataScore(plan: Plan): number {
+  if (plan.category === "fibre") return plan.downloadMbps ?? 0;
   if (plan.dataUnlimited) return Number.POSITIVE_INFINITY;
   if (typeof plan.dataGb === "number") return plan.dataGb;
-  if (plan.category === "fibre") return plan.downloadMbps ?? 0;
+  return 0;
+}
+
+export function getValueScore(plan: Plan): number {
+  const price = Math.max(1, effectivePrice(plan));
+  if (plan.category === "fibre") return (plan.downloadMbps ?? 0) / price;
+  if (plan.dataUnlimited) return 2000 / price;
+  if (typeof plan.dataGb === "number") return plan.dataGb / price;
   return 0;
 }
 
@@ -129,54 +166,66 @@ function matchesFeature(plan: Plan, feature: FeatureKey): boolean {
   switch (feature) {
     case "unlimited": return plan.dataUnlimited;
     case "5g": return plan.is5g;
+    case "5g-sa": return /5G[- ]?(?:A|SA)/i.test(plan.fiveGMode ?? "");
     case "hotspot": return plan.hotspotIncluded;
+    case "router-ok": return plan.category === "home5g" || plan.category === "fibre" || plan.routerPolicy === "Router / MiFi Allowed";
+    case "esim": return Boolean(plan.esimAvailable);
     case "roaming": return plan.roamingIncluded;
+    case "no-fup": return /no fup|truly unlimited/i.test(plan.fupSummary ?? "");
+    case "promo": return hasPromo(plan);
     case "calls": return plan.callsIncluded;
   }
 }
 
 export function filterAndSortPlans(plans: Plan[], filters: PlanFilters = {}): Plan[] {
-  const {
-    q = "",
-    category = "all",
-    providers = [],
-    maxPrice = null,
-    contract = "any",
-    features = [],
-    sort = "recommended",
-    recommendedOrder = [],
-  } = filters;
-
-  const tokens = q.toLowerCase().split(/\s+/).map((token) => token.trim()).filter(Boolean);
-  const providerSet = new Set(providers);
-  const featureList = features.filter((feature) => FEATURE_FILTERS.some((item) => item.key === feature));
+  const query = (filters.q ?? "").trim().toLowerCase();
+  const category = filters.category ?? "all";
+  const network = filters.network && filters.network !== "all" ? filters.network : null;
+  const providerSet = filters.providers?.length ? new Set(filters.providers) : null;
+  const maxPrice = typeof filters.maxPrice === "number" && Number.isFinite(filters.maxPrice) ? filters.maxPrice : null;
+  const contract = filters.contract ?? "any";
+  const billingCycle = filters.billingCycle ?? "any";
+  const region = filters.region ?? "any";
+  const features = filters.features ?? [];
+  const sort = filters.sort ?? "recommended";
+  const rank = new Map((filters.recommendedOrder ?? []).map((id, index) => [id, index]));
 
   const filtered = plans.filter((plan) => {
     if (category !== "all" && plan.category !== category) return false;
-    if (providerSet.size > 0 && !providerSet.has(plan.providerId)) return false;
-    if (typeof maxPrice === "number" && effectivePrice(plan) > maxPrice) return false;
+    if (network && plan.networkId !== network) return false;
+    if (providerSet && !providerSet.has(plan.providerId)) return false;
+    if (maxPrice !== null && effectivePrice(plan) > maxPrice) return false;
     if (contract === "no-contract" && plan.contractMonths !== 0) return false;
     if (contract === "contract" && !(typeof plan.contractMonths === "number" && plan.contractMonths > 0)) return false;
-    if (!featureList.every((feature) => matchesFeature(plan, feature))) return false;
-    if (tokens.length > 0) {
-      const provider = providerById.get(plan.providerId);
-      const network = networkById.get(plan.networkId);
+    if (billingCycle === "annual" && plan.billingCycle !== "annual") return false;
+    if (billingCycle === "monthly" && plan.billingCycle === "annual") return false;
+    if (region === "borneo" && !/borneo|sabah|sarawak/i.test(plan.region ?? "")) return false;
+    if (region === "nationwide" && /borneo|sabah|sarawak/i.test(plan.region ?? "")) return false;
+    for (const feature of features) {
+      if (!matchesFeature(plan, feature)) return false;
+    }
+    if (query) {
+      const provider = getProvider(plan.providerId);
+      const net = getNetwork(plan.networkId);
       const haystack = [
-        plan.name, plan.tagline, plan.description, plan.dataSummary, plan.hotspotSummary,
-        plan.callsSummary, plan.roamingSummary, plan.perks.join(" "), plan.bestFor.join(" "),
-        provider?.name ?? "", provider?.id ?? "", plan.id, network?.name ?? "", network?.id ?? "", CATEGORY_META[plan.category].label, plan.category,
-      ].join(" ").toLowerCase();
-      if (!tokens.every((token) => haystack.includes(token))) return false;
+        plan.name, plan.tagline, plan.dataSummary, plan.dataShort, plan.hotspotSummary,
+        plan.roamingSummary, plan.fiveGMode, plan.routerPolicy, plan.fupSummary, plan.region,
+        ...(plan.perks ?? []), ...(plan.bestFor ?? []),
+        provider?.name, provider?.typeLabel, net?.name, net?.shortName,
+      ].filter(Boolean).join(" ").toLowerCase();
+      for (const token of query.split(/\s+/)) {
+        if (token && !haystack.includes(token)) return false;
+      }
     }
     return true;
   });
 
-  const rank = new Map(recommendedOrder.map((id, index) => [id, index]));
   return [...filtered].sort((a, b) => {
     switch (sort) {
       case "price-asc": return effectivePrice(a) - effectivePrice(b) || a.name.localeCompare(b.name);
       case "price-desc": return effectivePrice(b) - effectivePrice(a) || a.name.localeCompare(b.name);
       case "data-desc": return getDataScore(b) - getDataScore(a) || effectivePrice(a) - effectivePrice(b);
+      case "value-desc": return getValueScore(b) - getValueScore(a) || effectivePrice(a) - effectivePrice(b);
       case "name-asc": return a.name.localeCompare(b.name);
       default: {
         const ar = rank.has(a.id) ? rank.get(a.id)! : Number.MAX_SAFE_INTEGER;
@@ -191,10 +240,10 @@ export function filterAndSortPlans(plans: Plan[], filters: PlanFilters = {}): Pl
   });
 }
 
-export function getRelatedPlans(plan: Plan, limit = 3): Plan[] {
+export function getRelatedPlans(plan: Plan, limit = 4): Plan[] {
   const sameCategory = catalog.plans.filter((item) => item.category === plan.category && item.id !== plan.id);
   const score = (item: Plan) => (item.providerId !== plan.providerId ? 0 : 1) + (item.featured ? 0 : 1);
-  return sameCategory.sort((a, b) => score(a) - score(b) || effectivePrice(a) - effectivePrice(b)).slice(0, limit);
+  return sameCategory.sort((a, b) => score(a) - score(b) || Math.abs(effectivePrice(a) - effectivePrice(plan)) - Math.abs(effectivePrice(b) - effectivePrice(plan))).slice(0, limit);
 }
 
 export function getSourceCount(): number {

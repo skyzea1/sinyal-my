@@ -33,7 +33,7 @@ try {
   };
 
   await page.goto(`${baseURL}/`, { waitUntil: "networkidle" });
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(350);
   await shot("home-desktop.png");
   await shot("home-full-desktop.png", { fullPage: true });
 
@@ -43,8 +43,9 @@ try {
   await shot("plans-fibre-desktop.png");
 
   await page.goto(`${baseURL}/plans/unifi-home-fibre-500mbps/`, { waitUntil: "networkidle" });
-  await page.locator(".detail-main-card").waitFor();
+  await page.locator(".detail-buy-box").waitFor();
   await shot("plan-detail-desktop.png");
+  await shot("plan-detail-full-desktop.png", { fullPage: true });
 
   await page.goto(`${baseURL}/plans/?category=prepaid`, { waitUntil: "networkidle" });
   await page.waitForFunction(() => document.querySelector(".explorer-tabs .category-tab.is-active")?.textContent?.includes("Prepaid"));
@@ -58,12 +59,16 @@ try {
   await shot("compare-desktop.png");
 
   await page.evaluate(() => window.localStorage.clear());
+  await page.goto(`${baseURL}/providers/`, { waitUntil: "networkidle" });
+  await page.locator(".provider-card").first().waitFor();
+  await shot("providers-desktop.png");
+
   await page.goto(`${baseURL}/providers/umobile/`, { waitUntil: "networkidle" });
-  await page.locator(".profile-hero").waitFor();
+  await page.locator(".detail-hero-band").waitFor();
   await shot("provider-desktop.png");
 
-  await page.goto(`${baseURL}/guides/how-to-choose-a-mobile-plan-malaysia/`, { waitUntil: "networkidle" });
-  await page.locator(".article-body").waitFor();
+  await page.goto(`${baseURL}/guides/how-to-port-out-switch-telco-malaysia/`, { waitUntil: "networkidle" });
+  await page.locator(".guide-article").waitFor();
   await shot("guide-desktop.png");
 
   await page.goto(`${baseURL}/about/`, { waitUntil: "networkidle" });

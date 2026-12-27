@@ -1,16 +1,22 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 
-export interface Crumb { label: string; href?: string }
+export interface Crumb {
+  label: string;
+  href?: string;
+}
 
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
+  const normalized = items[0]?.label === "Home" ? items : [{ label: "Home", href: "/" }, ...items];
   return (
     <nav className="breadcrumbs" aria-label="Breadcrumb">
-      <Link href="/">Home</Link>
-      {items.map((item, index) => (
-        <span key={`${item.label}-${index}`} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <ChevronRight size={12} aria-hidden="true" />
-          {item.href && index < items.length - 1 ? <Link href={item.href}>{item.label}</Link> : <span className="current" aria-current={index === items.length - 1 ? "page" : undefined}>{item.label}</span>}
+      {normalized.map((item, idx) => (
+        <span key={`${item.label}-${idx}`} style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+          {idx > 0 && <span aria-hidden="true">›</span>}
+          {item.href && idx < normalized.length - 1 ? (
+            <Link href={item.href}>{item.label}</Link>
+          ) : (
+            <span aria-current={idx === normalized.length - 1 ? "page" : undefined}>{item.label}</span>
+          )}
         </span>
       ))}
     </nav>

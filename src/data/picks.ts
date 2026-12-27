@@ -5,30 +5,29 @@ export interface EditorPick {
   reason: string;
 }
 
-// Editorial shortlist for the home page. Kept deliberately small; every planId is validated by tests.
 export const editorPicks: EditorPick[] = [
   {
-    label: "Best value prepaid",
-    kicker: "See the ULTRA Prepaid 28",
+    label: "Best Value Prepaid",
+    kicker: "See ULTRA Prepaid 28",
     planId: "umobile-ultra-prepaid-28",
-    reason: "RM28 gets you 50GB at uncapped speed, 5GB of dedicated hotspot and unlimited calls on U Mobile’s own ULTRA5G network. A straightforward low-cost entry point.",
+    reason: "RM28 gets 50GB uncapped on U Mobile’s native 5G SA network (n28 + n78) with unlimited calls and zero contract. For digital eSIM fans on DNB 5G, Spark Standard at RM25/80GB is a close runner-up.",
   },
   {
-    label: "Best flexible 5G home",
-    kicker: "See the Yes 5G Flexi plan",
-    planId: "yes-5g-flexi-broadband",
-    reason: "Uncapped 5G Advanced data and 100GB of 4G for RM58 a month, with no contract and no router lock-in. Bring your own compatible 5G router.",
-  },
-  {
-    label: "Best fibre for families",
-    kicker: "See Unifi Home Fibre 500Mbps",
-    planId: "unifi-home-fibre-500mbps",
-    reason: "RM149 a month ongoing for 500Mbps down and 100Mbps up, with a WiFi 6 Combo Box and 24-hour restoration guarantee. A balanced pick for busy households in Unifi’s fibre footprint.",
-  },
-  {
-    label: "Best postpaid value",
+    label: "Best Postpaid Value",
     kicker: "See Yes Infinite Basic",
     planId: "yes-5g-infinite-basic-12m",
-    reason: "RM38 a month on a 12-month term buys uncapped 5G Advanced data, 20GB hotspot and free Singapore roaming. The no-contract version is RM58 if you value flexibility.",
+    reason: "RM38/mo (12m contract) delivers truly uncapped 5G-Advanced data with zero FUP on 5G, 20GB hotspot and Singapore roaming. Prefer no lock-in? Hotlink Postpaid 50 is RM40/mo online with 500GB.",
+  },
+  {
+    label: "Best Flexible 5G Home",
+    kicker: "See Yes 5G Flexi",
+    planId: "yes-5g-flexi-broadband",
+    reason: "RM58/mo SIM-only gives uncapped 5G-Advanced data plus 100GB 4G with zero contract — bring your own 5G router. Want a free Wi-Fi 7 router? Compare CelcomDigi 5G Home WiFi Premium (RM109) or U Mobile Pro (RM98).",
+  },
+  {
+    label: "Best High-Speed Fibre",
+    kicker: "See TIME Fibre 600Mbps",
+    planId: "time-fibre-home-600mbps",
+    reason: "RM99/mo for the first 6 months (then RM139) gets 600Mbps down / 500Mbps up with a Wi-Fi 7 router. In landed or Allo areas, Allo 100Mbps symmetrical (RM69) and Unifi 500Mbps (RM149) lead.",
   },
 ];

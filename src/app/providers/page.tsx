@@ -1,82 +1,137 @@
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { AlertTriangle, ArrowRight, ChevronRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { ProviderMark } from "@/components/provider-mark";
-import { catalog, getCatalogStats, getNetwork, getPlansByProvider, getProviderFromPrice } from "@/lib/catalog";
+import { ProviderLogo } from "@/components/provider-mark";
+import { catalog, getClosedProviders, getPlansByProvider, getProvider, getProviderFromPrice, getProvidersByNetwork } from "@/lib/catalog";
 import { formatRM } from "@/lib/format";
-import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Malaysian mobile & broadband providers — who runs which network",
-  description: "Understand Malaysia’s telcos and MVNOs: host networks, brand types and the plans each provider offers across mobile, 5G home and fibre.",
-  alternates: { canonical: `${siteUrl}/providers/` },
-  openGraph: { title: "Malaysian mobile & broadband providers | Sinyal", description: "Who runs which network, and where every brand fits.", url: `${siteUrl}/providers/` },
+  title: "Malaysian Telcos, MVNOs, Fibre ISPs & Closed Brands (2026)",
+  description: "Directory of all 25 Malaysian mobile operators, MVNOs, fibre broadband ISPs and Starlink — plus a verified registry of closed and dormant telco brands.",
 };
 
 export default function ProvidersPage() {
-  const stats = getCatalogStats();
-  const providers = [...catalog.providers].sort((a, b) => {
-    const order = { mno: 0, fibre: 1, mvno: 2 };
-    return order[a.kind] - order[b.kind] || getPlansByProvider(b.id).length - getPlansByProvider(a.id).length || a.name.localeCompare(b.name);
-  });
+  const active = catalog.providers.filter((p) => (p.status ?? "active") === "active");
+  const partnerOrDormant = catalog.providers.filter((p) => p.status === "partner" || p.status === "dormant");
+  const closed = getClosedProviders();
+
   return (
-    <>
-      <section className="page-hero">
-        <div className="container">
-          <Breadcrumbs items={[{ label: "Providers" }]} />
-          <span className="eyebrow">The network map</span>
-          <h1>Know who you’re <span className="serif-accent">really</span> connecting to.</h1>
-          <p className="lede">A logo on a SIM is not always the company whose towers carry your traffic. Here is how Malaysia’s host networks, digital brands, MVNOs and fibre providers fit together — and where to find their plans.</p>
-          <div className="network-legend" aria-label="Network families">
-            {catalog.networks.map((network) => (
-              <article className="legend-card" key={network.id} style={{ "--legend-color": network.color } as CSSProperties}>
-                <div className="legend-top"><span className="legend-swatch" aria-hidden="true" />{network.name}</div>
-                <p>{network.summary}</p>
-              </article>
-            ))}
-          </div>
+    <div className="explorer-page">
+      <div className="container">
+        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Providers & Networks" }]} />
+        <div className="explorer-header" style={{ textAlign: "left", marginBottom: 28 }}>
+          <h1>Malaysian Telcos, Fibre ISPs &amp; Network Map</h1>
+          <p style={{ margin: 0 }}>
+            {active.length} active consumer providers across U Mobile ULTRA5G, DNB 5G-Advanced, FTTH Fibre and Starlink — plus transparent status tracking for dormant and closed Malaysian telcos.
+          </p>
         </div>
-      </section>
-      <section className="provider-directory" aria-labelledby="directory-title">
-        <div className="container">
-          <div className="directory-head">
-            <div><span className="eyebrow">Provider directory</span><h2 id="directory-title">{stats.providers} providers, one clear map.</h2></div>
-            <p>Brand colours are illustrative. Network arrangements reviewed December 2026.</p>
+
+        <section style={{ marginBottom: 42 }}>
+          <h2 className="section-title">Malaysia’s Four Infrastructure Layers (Dec 2026)</h2>
+          <div className="network-grid">
+            {catalog.networks.map((net) => {
+              const brands = getProvidersByNetwork(net.id);
+              return (
+                <div key={net.id} className="network-card">
+                  <div className="network-card-top">
+                    <h3 className="network-name">
+                      <span className="network-dot" style={{ background: net.color }} aria-hidden="true" />
+                      {net.name}
+                    </h3>
+                    <span className="network-tech">{net.coverageStat ?? net.technology}</span>
+                  </div>
+                  <p className="network-summary" style={{ color: "var(--text-soft)" }}>{net.description}</p>
+                  <div className="network-brand-pills">
+                    {brands.map((b) => (
+                      <Link key={b.id} href={`/providers/${b.id}/`} className="network-brand-pill">
+                        <ProviderLogo provider={b} size="sm" />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
+        </section>
+
+        <section style={{ marginBottom: 42 }}>
+          <h2 className="section-title">Active Providers ({active.length})</h2>
           <div className="provider-grid">
-            {providers.map((provider) => {
+            {active.map((provider) => {
               const plans = getPlansByProvider(provider.id);
-              const from = getProviderFromPrice(provider.id);
-              const networks = provider.networkIds.map((id) => getNetwork(id)).filter((network) => Boolean(network));
+              const minPrice = getProviderFromPrice(provider.id);
               return (
                 <Link key={provider.id} href={`/providers/${provider.id}/`} className="provider-card">
-                  <div className="provider-card-top"><ProviderMark provider={provider} size="lg" /><span className="provider-kind">{provider.typeLabel}</span></div>
-                  <h3>{provider.name}</h3>
-                  <p className="provider-card-tagline">{provider.tagline}</p>
-                  <div className="provider-card-networks">
-                    {networks.map((network) => <span className="network-pill" key={network?.id} style={{ "--pill-color": network?.color } as CSSProperties}><span className="provider-dot" aria-hidden="true" />{network?.shortName}</span>)}
+                  <div className="provider-card-top">
+                    <ProviderLogo provider={provider} size="md" />
+                    <span className="provider-status-pill is-active">Active</span>
                   </div>
-                  <div className="provider-card-foot">
-                    <div className="provider-card-stats">
-                      {plans.length > 0 ? <><strong>{plans.length}</strong><span>{plans.length === 1 ? "plan" : "plans"}{from !== null ? ` · from ${formatRM(from)}` : ""}</span></> : <span>Profile only · plans not yet catalogued</span>}
-                    </div>
-                    <span className="provider-card-arrow"><ArrowUpRight size={15} aria-hidden="true" /></span>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: "var(--accent)" }}>{provider.typeLabel}</span>
+                  <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-muted)", flex: 1 }}>{provider.tagline}</p>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 10, borderTop: "1px solid var(--border)", fontSize: 13 }}>
+                    <span><strong>{plans.length}</strong> plans{minPrice ? ` · from ${formatRM(minPrice)}` : ""}</span>
+                    <span style={{ color: "var(--accent)", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 3 }}>View <ChevronRight size={14} aria-hidden="true" /></span>
                   </div>
                 </Link>
               );
             })}
           </div>
-          <div style={{ marginTop: 30, display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-            <span className="results-count">Ready to see the prices?</span>
-            <Link href="/plans/" className="btn btn-primary btn-sm">Compare all plans <ArrowRight size={15} aria-hidden="true" /></Link>
-            <Link href="/guides/umobile-ultra5g-vs-dnb/" className="btn btn-outline btn-sm">Read the 5G network explainer</Link>
+        </section>
+
+        {partnerOrDormant.length > 0 && (
+          <section style={{ marginBottom: 42 }}>
+            <h2 className="section-title">Partner &amp; Dormant MVNOs ({partnerOrDormant.length})</h2>
+            <p className="section-sub" style={{ marginBottom: 16 }}>Tracked for completeness, but excluded from live plan rankings to avoid duplicate or outdated legacy tariffs.</p>
+            <div className="provider-grid">
+              {partnerOrDormant.map((provider) => (
+                <Link key={provider.id} href={`/providers/${provider.id}/`} className="provider-card">
+                  <div className="provider-card-top">
+                    <ProviderLogo provider={provider} size="md" />
+                    <span className="provider-status-pill is-dormant">{provider.status === "partner" ? "Partner" : "Dormant"}</span>
+                  </div>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text-muted)" }}>{provider.typeLabel}</span>
+                  <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-muted)" }}>{provider.tagline}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section id="closed-telcos" style={{ scrollMarginTop: 90 }}>
+          <div className="section-header-row">
+            <div>
+              <h2 className="section-title" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                <AlertTriangle size={20} color="var(--red)" aria-hidden="true" /> Closed &amp; Discontinued Malaysian Telcos ({closed.length})
+              </h2>
+              <p className="section-sub">Brands that have shut down, exited consumer mobile, or merged — with verified alternatives.</p>
+            </div>
           </div>
-        </div>
-      </section>
-    </>
+          <div className="closed-grid">
+            {closed.map((item) => {
+              const replacement = getProvider(item.replacementProviderId);
+              return (
+                <div key={item.id} className="closed-card">
+                  <div className="closed-card-top">
+                    <h3>{item.name}</h3>
+                    <span className="provider-status-pill is-closed">{item.status} · {item.closedDate}</span>
+                  </div>
+                  <p><strong>Former network:</strong> {item.formerHost}</p>
+                  <p>{item.reason}</p>
+                  <p style={{ color: "var(--text-soft)" }}>{item.migrationNote}</p>
+                  {replacement && (
+                    <div style={{ marginTop: 4 }}>
+                      <Link href={`/providers/${replacement.id}/`} className="section-link">
+                        Compare active alternative: {replacement.name} <ArrowRight size={14} aria-hidden="true" />
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+    </div>
   );
 }
-
-export const dynamic = "force-static";

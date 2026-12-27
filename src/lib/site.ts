@@ -5,10 +5,10 @@ export const basePath = normalizedBase && !normalizedBase.startsWith("/") ? `/${
 export const siteOrigin = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://skyzea1.github.io").replace(/\/$/, "");
 export const siteUrl = `${siteOrigin}${basePath}`;
 export const siteName = "Sinyal";
-export const siteTagline = "Malaysian plans, made clear.";
-export const siteDescription = "Compare Malaysian prepaid, postpaid, 5G home internet and fibre broadband plans side by side. Independent research, clear pricing and links to every source.";
+export const siteTagline = "Compare Malaysian mobile, 5G home & fibre plans side by side.";
+export const siteDescription = "Independent Malaysian telco comparison — 173 prepaid, postpaid, 5G home, fibre and Starlink satellite plans across 25 providers with 5G SA, router, SST and source verification.";
 export const githubUrl = "https://github.com/skyzea1/sinyal-my";
-export const lastReviewed = "25 December 2026";
+export const lastReviewed = "27 December 2026";
 
 export function asset(path: string): string {
   return `${basePath}${path.startsWith("/") ? path : `/${path}`}`;
