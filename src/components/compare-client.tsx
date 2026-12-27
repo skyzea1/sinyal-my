@@ -86,12 +86,15 @@ export function CompareClient() {
     { label: "5G / Access Tech", values: plans.map((p) => p.fiveGMode ?? "Standard") },
     { label: "Data / Speed", values: plans.map((p) => p.category === "fibre" ? `${formatSpeed(p.downloadMbps)} down / ${p.uploadMbps ? formatSpeed(p.uploadMbps) : "Check"} up` : (p.dataShort ?? p.dataSummary)) },
     { label: "FUP Policy", values: plans.map((p) => p.fupSummary ?? "Standard terms") },
+    { label: "Post-FUP Speed", values: plans.map((p) => p.postFupSpeed ?? "Check T&C") },
     { section: "Hotspot, Hardware & Features", label: "Hotspot / Router", values: plans.map((p) => p.hotspotShort ?? p.hotspotSummary) },
     { label: "Router / MiFi Policy", values: plans.map((p) => p.routerPolicy ?? "Check terms") },
     { label: "Calls & SMS", values: plans.map((p) => p.callsShort ?? "N/A") },
     { label: "eSIM Support", values: plans.map((p) => p.category === "fibre" || p.networkId === "satellite" ? "N/A" : (p.esimAvailable ? "Yes" : "Physical SIM")) },
     { label: "Roaming", values: plans.map((p) => p.roamingSummary) },
     { label: "Region", values: plans.map((p) => p.region ?? "Nationwide") },
+    { section: "T&C, ETF & Deposits", label: "Early Termination (ETF)", values: plans.map((p) => p.etfNote ?? "Check contract") },
+    { label: "Upfront / Deposits", values: plans.map((p) => p.upfrontFees ?? "Check provider") },
   ];
 
   return (

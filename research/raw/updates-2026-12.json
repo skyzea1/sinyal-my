@@ -16,7 +16,12 @@
       "hotspotSummary": "Hotspot included, shared from the 3GB data quota.",
       "callsSummary": "Pay-per-use calls; voice boosters available from RM1 (30 mins).",
       "roamingSummary": "Global roaming passes available in-app from RM4.",
-      "perks": ["100% digital eSIM-only plan", "Manage up to 5 eSIM lines in one account", "No contract; pause or cancel anytime", "Stackable data boosters from RM1/GB"],
+      "perks": [
+        "100% digital eSIM-only plan",
+        "Manage up to 5 eSIM lines in one account",
+        "No contract; pause or cancel anytime",
+        "Stackable data boosters from RM1/GB"
+      ],
       "contractMonths": 0,
       "networkId": "dnb-5g",
       "is5g": false,
@@ -36,7 +41,12 @@
       "hotspotSummary": "Hotspot included, shared from the 20GB data quota.",
       "callsSummary": "100 minutes local voice calls included.",
       "roamingSummary": "Global roaming passes available in-app from RM4.",
-      "perks": ["100% digital eSIM-only plan", "5G & 4G high-speed access", "100 local voice minutes included", "No contract; manage in Spark app"],
+      "perks": [
+        "100% digital eSIM-only plan",
+        "5G & 4G high-speed access",
+        "100 local voice minutes included",
+        "No contract; manage in Spark app"
+      ],
       "contractMonths": 0,
       "networkId": "dnb-5g",
       "is5g": true,
@@ -55,7 +65,12 @@
       "hotspotSummary": "Hotspot included, shared from the 80GB data quota.",
       "callsSummary": "300 minutes local voice calls included.",
       "roamingSummary": "Global roaming passes available in-app from RM4.",
-      "perks": ["100% digital eSIM-only plan", "80GB high-speed 5G/4G + 300 mins", "Manage up to 5 eSIM lines in one account", "No contract; pause or cancel anytime"],
+      "perks": [
+        "100% digital eSIM-only plan",
+        "80GB high-speed 5G/4G + 300 mins",
+        "Manage up to 5 eSIM lines in one account",
+        "No contract; pause or cancel anytime"
+      ],
       "contractMonths": 0,
       "networkId": "dnb-5g",
       "is5g": true,
@@ -74,7 +89,12 @@
       "hotspotSummary": "Hotspot included, shared from the 400GB data quota.",
       "callsSummary": "1,000 minutes local voice calls included.",
       "roamingSummary": "Global roaming passes available in-app from RM4.",
-      "perks": ["100% digital eSIM-only plan", "400GB high-speed 5G/4G + 1,000 mins", "Manage up to 5 eSIM lines in one account", "No contract; stackable boosters available"],
+      "perks": [
+        "100% digital eSIM-only plan",
+        "400GB high-speed 5G/4G + 1,000 mins",
+        "Manage up to 5 eSIM lines in one account",
+        "No contract; stackable boosters available"
+      ],
       "contractMonths": 0,
       "networkId": "dnb-5g",
       "is5g": true,
@@ -94,7 +114,12 @@
       "hotspotSummary": "WiFi 6 router included",
       "callsSummary": "Not applicable — home broadband",
       "roamingSummary": "Not applicable — fixed home broadband",
-      "perks": ["Free WiFi 6 router included", "Free standard installation", "Discounted bundle rates with Astro TV packs", "24-month contract"],
+      "perks": [
+        "Free WiFi 6 router included",
+        "Free standard installation",
+        "Discounted bundle rates with Astro TV packs",
+        "24-month contract"
+      ],
       "contractMonths": 24,
       "networkId": "fibre",
       "is5g": false,
@@ -114,7 +139,12 @@
       "hotspotSummary": "WiFi 6 router included",
       "callsSummary": "Not applicable — home broadband",
       "roamingSummary": "Not applicable — fixed home broadband",
-      "perks": ["Free WiFi 6 router included", "Free standard installation", "Eligible for Astro TV bundle rebates", "24-month contract"],
+      "perks": [
+        "Free WiFi 6 router included",
+        "Free standard installation",
+        "Eligible for Astro TV bundle rebates",
+        "24-month contract"
+      ],
       "contractMonths": 24,
       "networkId": "fibre",
       "is5g": false,
@@ -134,7 +164,12 @@
       "hotspotSummary": "WiFi 6 router included",
       "callsSummary": "Not applicable — home broadband",
       "roamingSummary": "Not applicable — fixed home broadband",
-      "perks": ["Free WiFi 6 router included", "Free standard installation", "Optional mesh WiFi add-on or promo bundle", "24-month contract"],
+      "perks": [
+        "Free WiFi 6 router included",
+        "Free standard installation",
+        "Optional mesh WiFi add-on or promo bundle",
+        "24-month contract"
+      ],
       "contractMonths": 24,
       "networkId": "fibre",
       "is5g": false,
@@ -154,7 +189,12 @@
       "hotspotSummary": "WiFi 6 router included",
       "callsSummary": "Not applicable — home broadband",
       "roamingSummary": "Not applicable — fixed home broadband",
-      "perks": ["Free WiFi 6 router included", "Free standard installation", "High-speed tier for multi-device Astro households", "24-month contract"],
+      "perks": [
+        "Free WiFi 6 router included",
+        "Free standard installation",
+        "High-speed tier for multi-device Astro households",
+        "24-month contract"
+      ],
       "contractMonths": 24,
       "networkId": "fibre",
       "is5g": false,
@@ -174,7 +214,12 @@
       "hotspotSummary": "WiFi 6 router + ONU included",
       "callsSummary": "Not applicable — home broadband",
       "roamingSummary": "Not applicable — fixed home broadband",
-      "perks": ["Symmetrical 100Mbps upload & download", "Free WiFi 6 router & ONU", "Free standard installation on 24m contract", "Lowest entry symmetrical FTTH price in Malaysia"],
+      "perks": [
+        "Symmetrical 100Mbps upload & download",
+        "Free WiFi 6 router & ONU",
+        "Free standard installation on 24m contract",
+        "Lowest entry symmetrical FTTH price in Malaysia"
+      ],
       "contractMonths": 24,
       "networkId": "fibre",
       "is5g": false,
@@ -194,7 +239,12 @@
       "hotspotSummary": "WiFi 6 router + ONU included",
       "callsSummary": "Not applicable — home broadband",
       "roamingSummary": "Not applicable — fixed home broadband",
-      "perks": ["Symmetrical 300Mbps upload & download", "Free WiFi 6 router & ONU", "Free standard installation on 24m contract", "Available in Melaka, Cyberjaya, Perak, Penang, Kedah, Johor & Selangor Allo zones"],
+      "perks": [
+        "Symmetrical 300Mbps upload & download",
+        "Free WiFi 6 router & ONU",
+        "Free standard installation on 24m contract",
+        "Available in Melaka, Cyberjaya, Perak, Penang, Kedah, Johor & Selangor Allo zones"
+      ],
       "contractMonths": 24,
       "networkId": "fibre",
       "is5g": false,
@@ -214,7 +264,12 @@
       "hotspotSummary": "WiFi 6 router + ONU included",
       "callsSummary": "Not applicable — home broadband",
       "roamingSummary": "Not applicable — fixed home broadband",
-      "perks": ["Symmetrical 500Mbps upload & download", "Free WiFi 6 router & ONU", "Free standard installation on 24m contract", "TNB Allo open-access FTTH"],
+      "perks": [
+        "Symmetrical 500Mbps upload & download",
+        "Free WiFi 6 router & ONU",
+        "Free standard installation on 24m contract",
+        "TNB Allo open-access FTTH"
+      ],
       "contractMonths": 24,
       "networkId": "fibre",
       "is5g": false,
@@ -236,7 +291,12 @@
       "hotspotSummary": "WiFi 6 Mesh routers included",
       "callsSummary": "Not applicable — home broadband",
       "roamingSummary": "Not applicable — fixed home broadband",
-      "perks": ["1Gbps down / 500Mbps up", "WiFi 6 Mesh router set included", "Free standard installation on 24m contract", "TNB Allo open-access FTTH"],
+      "perks": [
+        "1Gbps down / 500Mbps up",
+        "WiFi 6 Mesh router set included",
+        "Free standard installation on 24m contract",
+        "TNB Allo open-access FTTH"
+      ],
       "contractMonths": 24,
       "networkId": "fibre",
       "is5g": false,
@@ -255,7 +315,12 @@
       "hotspotSummary": "Standard V4 Kit + Gen 3 WiFi 6 router purchased separately (RM1,600 upfront)",
       "callsSummary": "Not applicable — satellite home broadband",
       "roamingSummary": "Fixed residential address only (Roam plans separate)",
-      "perks": ["Nationwide coverage including rural Sabah & Sarawak", "Unlimited data, no contract lock-in", "Up to 100Mbps download speeds", "Requires Standard V4 Kit (RM1,600 one-time)"],
+      "perks": [
+        "Nationwide coverage including rural Sabah & Sarawak",
+        "Unlimited data, no contract lock-in",
+        "Up to 100Mbps download speeds",
+        "Requires Standard V4 Kit (RM1,600 one-time)"
+      ],
       "contractMonths": 0,
       "networkId": "satellite",
       "is5g": false,
@@ -277,7 +342,12 @@
       "hotspotSummary": "Standard V4 Kit + Gen 3 WiFi 6 router purchased separately (RM1,600 upfront)",
       "callsSummary": "Not applicable — satellite home broadband",
       "roamingSummary": "Fixed residential address only (Roam plans separate)",
-      "perks": ["Full residential priority speeds (100–250Mbps typical)", "Works anywhere in Malaysia with clear sky view", "Unlimited data, cancel anytime", "Requires Standard V4 Kit (RM1,600 one-time)"],
+      "perks": [
+        "Full residential priority speeds (100–250Mbps typical)",
+        "Works anywhere in Malaysia with clear sky view",
+        "Unlimited data, cancel anytime",
+        "Requires Standard V4 Kit (RM1,600 one-time)"
+      ],
       "contractMonths": 0,
       "networkId": "satellite",
       "is5g": false,
@@ -299,7 +369,11 @@
       "hotspotSummary": "Hotspot included, shared from main data quota.",
       "callsSummary": "Unlimited calls to all Malaysian networks.",
       "roamingSummary": "Pay-per-use / optional roaming passes.",
-      "perks": ["250GB high-speed 5G/4G data", "Unlimited calls to all networks", "No contract; 30-day validity"],
+      "perks": [
+        "250GB high-speed 5G/4G data",
+        "Unlimited calls to all networks",
+        "No contract; 30-day validity"
+      ],
       "contractMonths": 0,
       "networkId": "dnb-5g",
       "is5g": true,
@@ -317,7 +391,11 @@
       "hotspotSummary": "Hotspot included, shared from main data quota.",
       "callsSummary": "Unlimited calls to all Malaysian networks.",
       "roamingSummary": "Pay-per-use / optional roaming passes.",
-      "perks": ["350GB high-speed 5G/4G data", "Unlimited calls to all networks", "No contract; 30-day validity"],
+      "perks": [
+        "350GB high-speed 5G/4G data",
+        "Unlimited calls to all networks",
+        "No contract; 30-day validity"
+      ],
       "contractMonths": 0,
       "networkId": "dnb-5g",
       "is5g": true,
@@ -335,7 +413,11 @@
       "hotspotSummary": "Shared from the 500GB high-speed data quota.",
       "callsSummary": "Unlimited calls to all Malaysian networks.",
       "roamingSummary": "Optional roaming passes available.",
-      "perks": ["500GB high-speed 5G/4G + hotspot", "Unlimited calls to all networks", "No contract on SIM-only registration"],
+      "perks": [
+        "500GB high-speed 5G/4G + hotspot",
+        "Unlimited calls to all networks",
+        "No contract on SIM-only registration"
+      ],
       "contractMonths": 0,
       "networkId": "dnb-5g",
       "is5g": true,
@@ -353,7 +435,11 @@
       "hotspotSummary": "Shared from the 1,000GB family data pool.",
       "callsSummary": "Unlimited calls to all networks for included lines.",
       "roamingSummary": "Optional roaming passes available.",
-      "perks": ["Up to 4 lines bundled in one bill", "1,000GB shared 5G/4G data", "Unlimited calls to all networks"],
+      "perks": [
+        "Up to 4 lines bundled in one bill",
+        "1,000GB shared 5G/4G data",
+        "Unlimited calls to all networks"
+      ],
       "contractMonths": 0,
       "linesIncluded": 4,
       "networkId": "dnb-5g",
@@ -372,7 +458,11 @@
       "hotspotSummary": "Hotspot enabled from data quota.",
       "callsSummary": "Unlimited calls to all networks (3,000-minute FUP).",
       "roamingSummary": "Not included.",
-      "perks": ["650GB total quota (high-speed + 20Mbps)", "Unlimited calls (3,000 min FUP)", "No contract"],
+      "perks": [
+        "650GB total quota (high-speed + 20Mbps)",
+        "Unlimited calls (3,000 min FUP)",
+        "No contract"
+      ],
       "contractMonths": 0,
       "networkId": "dnb-5g",
       "is5g": true,
@@ -390,7 +480,11 @@
       "hotspotSummary": "Hotspot enabled from local data.",
       "callsSummary": "Unlimited local calls + Mainland China voice allowance.",
       "roamingSummary": "Mainland China roaming data included.",
-      "perks": ["Unlimited 5G/4G Malaysia data", "Mainland China roaming data included", "No contract; eSIM supported"],
+      "perks": [
+        "Unlimited 5G/4G Malaysia data",
+        "Mainland China roaming data included",
+        "No contract; eSIM supported"
+      ],
       "contractMonths": 0,
       "networkId": "dnb-5g",
       "is5g": true,
@@ -409,7 +503,12 @@
       "hotspotSummary": "Full hotspot sharing from the 150GB quota.",
       "callsSummary": "Unlimited calls to all networks.",
       "roamingSummary": "Not included.",
-      "perks": ["150GB high-speed Maxis 5G/4G", "Full hotspot sharing", "eSIM self-registration available", "RM25/mo if porting in via M25 Advance"],
+      "perks": [
+        "150GB high-speed Maxis 5G/4G",
+        "Full hotspot sharing",
+        "eSIM self-registration available",
+        "RM25/mo if porting in via M25 Advance"
+      ],
       "contractMonths": 0,
       "networkId": "dnb-5g",
       "is5g": true,
@@ -430,7 +529,12 @@
       "hotspotSummary": "Allowed on purchased à la carte data passes.",
       "callsSummary": "Pay-per-use calls; ideal for OTP, banking TAC & backup numbers.",
       "roamingSummary": "Pay-per-use / optional passes.",
-      "perks": ["365-day SIM validity for RM30 upfront", "Cheapest major-telco backup SIM in Malaysia", "Non-expiring data passes available in Hotlink app", "No contract"],
+      "perks": [
+        "365-day SIM validity for RM30 upfront",
+        "Cheapest major-telco backup SIM in Malaysia",
+        "Non-expiring data passes available in Hotlink app",
+        "No contract"
+      ],
       "contractMonths": 0,
       "networkId": "dnb-5g",
       "is5g": true,
@@ -450,7 +554,12 @@
       "hotspotSummary": "Allowed on any added Epik+ data pass.",
       "callsSummary": "Pay-per-use calls unless a monthly pass is added.",
       "roamingSummary": "Optional roaming passes available.",
-      "perks": ["365-day SIM validity for RM38 upfront", "Great for secondary / banking OTP lines", "Free eSIM supported", "No contract"],
+      "perks": [
+        "365-day SIM validity for RM38 upfront",
+        "Great for secondary / banking OTP lines",
+        "Free eSIM supported",
+        "No contract"
+      ],
       "contractMonths": 0,
       "networkId": "dnb-5g",
       "is5g": true,
@@ -471,7 +580,11 @@
       "hotspotSummary": "Allowed on purchased data add-ons.",
       "callsSummary": "Pay-per-use calls unless paired with a monthly pass.",
       "roamingSummary": "Optional passes.",
-      "perks": ["365-day SIM validity for RM38 upfront", "Activated directly in redONE Selfcare app", "No contract"],
+      "perks": [
+        "365-day SIM validity for RM38 upfront",
+        "Activated directly in redONE Selfcare app",
+        "No contract"
+      ],
       "contractMonths": 0,
       "networkId": "dnb-5g",
       "is5g": true,
@@ -491,7 +604,11 @@
       "hotspotSummary": "Allowed on purchased add-on passes.",
       "callsSummary": "Pay-per-use calls.",
       "roamingSummary": "Optional passes.",
-      "perks": ["365-day active validity for RM50 upfront", "Uses U Mobile ULTRA5G + TM/Maxis 4G", "No contract"],
+      "perks": [
+        "365-day active validity for RM50 upfront",
+        "Uses U Mobile ULTRA5G + TM/Maxis 4G",
+        "No contract"
+      ],
       "contractMonths": 0,
       "networkId": "umobile-ultra5g",
       "is5g": true,
@@ -511,7 +628,11 @@
       "hotspotSummary": "Hotspot included from data allocation.",
       "callsSummary": "Pay-per-use / bundle calls per WOW pass terms.",
       "roamingSummary": "Optional passes.",
-      "perks": ["RM180 upfront for a full 365 days", "Includes annual 5G/4G data bucket", "Effective RM15/month with no monthly top-up hassle"],
+      "perks": [
+        "RM180 upfront for a full 365 days",
+        "Includes annual 5G/4G data bucket",
+        "Effective RM15/month with no monthly top-up hassle"
+      ],
       "contractMonths": 0,
       "networkId": "umobile-ultra5g",
       "is5g": true,
@@ -531,12 +652,45 @@
       "hotspotSummary": "Hotspot included from monthly data pool.",
       "callsSummary": "Unlimited local calls included.",
       "roamingSummary": "Optional roaming passes.",
-      "perks": ["RM150 upfront for 365 days (RM12.50/mo)", "~10GB/month bundled data on ULTRA5G", "eSIM onboarding via VIBE app", "No contract"],
+      "perks": [
+        "RM150 upfront for 365 days (RM12.50/mo)",
+        "~10GB/month bundled data on ULTRA5G",
+        "eSIM onboarding via VIBE app",
+        "No contract"
+      ],
       "contractMonths": 0,
       "networkId": "umobile-ultra5g",
       "is5g": true,
       "esimAvailable": true,
       "sourceUrl": "https://www.vibemobile.com.my/prepaid/prepaid-plans/",
+      "confidence": "verified-official"
+    },
+    {
+      "id": "redone-home-5g-wifi-88",
+      "providerId": "redone",
+      "category": "home5g",
+      "name": "redONE 5G Home WiFi 88",
+      "price": 88,
+      "promoPrice": 78,
+      "promoMonths": 12,
+      "priceNote": "RM78/mo for first 12 months, then RM88/mo standard (+ 6% SST). RM50 registration + RM200 advance payment (rebated RM20 x 10 months).",
+      "dataGb": 1000,
+      "dataSummary": "1,000GB (1TB) monthly 5G/4G high-speed quota, then throttled to 64kbps (top-up boosters available).",
+      "hotspotSummary": "TOZED S200A 5G modem-router included (24-month warranty); hotspot shared from 1,000GB quota.",
+      "callsSummary": "Data-only home broadband.",
+      "roamingSummary": "Malaysia domestic use only.",
+      "perks": [
+        "1,000GB high-speed 5G/4G monthly quota",
+        "Bundled TOZED S200A 5G Wi-Fi router (24m warranty)",
+        "RM78/mo promo for first 12 months (RM120 savings)",
+        "Malaysian citizens aged 18+ only"
+      ],
+      "contractMonths": 24,
+      "networkId": "dnb-5g",
+      "is5g": true,
+      "routerIncluded": "TOZED S200A 5G Router (24m warranty)",
+      "installationFee": "RM50 registration + RM200 advance (rebated RM20×10m)",
+      "sourceUrl": "https://www.redonemobile.com.my/en/home-wifi/",
       "confidence": "verified-official"
     }
   ]

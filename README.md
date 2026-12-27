@@ -11,7 +11,7 @@
 
 Sinyal is an independent, open-source Malaysian telco and broadband comparison platform modelled directly on [bestphoneplans.net](https://www.bestphoneplans.net/) and built specifically for Malaysia’s **late-2026 dual-5G, FTTH fibre, and satellite landscape**.
 
-- **173 verified plans** across **25 provider profiles** (22 active consumer brands, 1 community partner, 2 dormant legacy brands) plus a dedicated **Closed & Discontinued Malaysian Telcos Registry** (Yoodo, Altel Consumer Prepaid, webe, FRiENDi Mobile, Tron).
+- **174 verified plans** across **25 provider profiles** (22 active consumer brands, 1 community partner, 2 dormant legacy brands) plus a dedicated **Closed & Discontinued Malaysian Telcos Registry** (Yoodo, Altel Consumer Prepaid, webe, FRiENDi Mobile, Tron).
 - **Zero unresolved contract terms** (`nullContracts = 0`) and **zero missing fibre upload speeds** (`nullFibreUploads = 0`).
 - **Custom SVG brand logos** for every single Malaysian telco & fibre ISP, plus an upgraded **Sinyal MY** geometric signal-prism logo.
 - **Faithful `bestphoneplans.net` UI + Dark/Light Mode:** sleek 1px brand-bordered plan cards, category-aware spec groups, `⌘K` instant search, interactive **Cost & Contract Breakdown Calculator** (12/24/36m + 6% SST + multi-line), and **4-plan side-by-side comparison** with difference highlighting.

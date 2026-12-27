@@ -268,6 +268,64 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ slu
           </div>
         </section>
 
+        <section id="fine-print" className="detail-section">
+          <h2>T&amp;C, Fair Usage Policy (FUP) &amp; Fine Print</h2>
+          <p style={{ color: "var(--text-muted)", marginTop: -6, marginBottom: 14, fontSize: 14 }}>
+            Verified key clauses extracted from {provider?.name ?? "provider"} official Terms &amp; Conditions, Fair Usage Policy, and contract schedules.
+          </p>
+          <div className="tnc-fineprint-grid">
+            <div className="tnc-fineprint-card">
+              <small>Post-FUP / Throttle Speed</small>
+              <strong>{plan.postFupSpeed ?? provider?.postFupThrottle ?? "Check provider FUP"}</strong>
+            </div>
+            <div className="tnc-fineprint-card">
+              <small>Early Termination Fee (ETF)</small>
+              <strong>{plan.etfNote ?? provider?.etfPolicy ?? formatContract(plan.contractMonths)}</strong>
+            </div>
+            <div className="tnc-fineprint-card">
+              <small>Upfront Fees &amp; Deposits</small>
+              <strong>{plan.upfrontFees ?? provider?.depositPolicy ?? "Confirm on sign-up"}</strong>
+            </div>
+            <div className="tnc-fineprint-card">
+              <small>Router / SIM-Lock &amp; Abuse Rule</small>
+              <strong>{provider?.routerRuleSummary ?? plan.routerPolicy ?? "Standard personal use"}</strong>
+            </div>
+            {provider?.noticePeriod && (
+              <div className="tnc-fineprint-card">
+                <small>Cancellation &amp; Notice Period</small>
+                <strong>{provider.noticePeriod}</strong>
+              </div>
+            )}
+            {provider?.simRegistrationCap && (
+              <div className="tnc-fineprint-card">
+                <small>SIM Registration / Eligibility</small>
+                <strong>{provider.simRegistrationCap}</strong>
+              </div>
+            )}
+          </div>
+          <div className="tnc-checklist">
+            <strong style={{ fontSize: 14 }}>Key T&amp;C &amp; FUP Highlights for {plan.name}</strong>
+            <ul>
+              {(plan.tncHighlights ?? []).map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 4 }}>
+              <a
+                href={plan.tncUrl ?? provider?.tncUrl ?? plan.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary btn-sm"
+              >
+                Read Official {provider?.name ?? "Provider"} T&amp;C / FUP <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+              <Link href="/guides/how-to-port-out-switch-telco-malaysia/" className="btn btn-ghost-blue btn-sm">
+                MNP Port-Out Checklist <ChevronRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
         <section id="cost-breakdown" className="detail-section">
           <h2>Full Cost &amp; Contract Breakdown</h2>
           <p style={{ color: "var(--text-muted)", marginTop: -6, marginBottom: 14, fontSize: 14 }}>

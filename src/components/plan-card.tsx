@@ -49,10 +49,12 @@ export function PlanCard({ plan, includeSst = false }: PlanCardProps) {
         : plan.dataShort ?? "Check data";
 
   const dataSub = plan.category === "fibre"
-    ? (plan.uploadMbps ? `${formatSpeed(plan.uploadMbps)} upload · unlimited data` : "Unlimited fibre data")
+    ? (plan.uploadMbps ? `${formatSpeed(plan.uploadMbps)} upload · no data cap` : "Unlimited fibre · no data cap")
     : isAnnual
-      ? (plan.dataGb ? `${plan.dataGb}GB annual · RM${plan.annualPrice}/year` : `RM${plan.annualPrice}/year validity pass`)
-      : (plan.fupSummary ?? (plan.dataUnlimited ? "High-speed data" : "High-speed monthly quota"));
+      ? `${plan.dataShort ?? "365-day validity"}${plan.postFupSpeed ? ` · ${plan.postFupSpeed}` : ""}`
+      : plan.dataUnlimited
+        ? (plan.postFupSpeed ?? plan.fupSummary ?? "Unlimited high-speed data")
+        : `${plan.dataShort ?? "High-speed"}${plan.postFupSpeed ? ` · ${plan.postFupSpeed}` : ""}`;
 
   return (
     <article

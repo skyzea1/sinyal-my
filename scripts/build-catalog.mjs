@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { PROVIDER_LOGO_FILES, PROVIDER_TNC } from "./provider-tnc.mjs";
 import {
   CLOSED_PROVIDERS, CONTRACT_OVERRIDES, DATA_GB_OVERRIDES, DATA_SHORT_OVERRIDES, DATA_UNLIMITED_OVERRIDES, ESIM_PROVIDERS, EXCLUDED_PLAN_PROVIDER_IDS, FEATURED_IDS, HOTSPOT_OVERRIDES, KNOWN_5G_PROVIDERS, META, MOBILE_NETWORK_BY_PROVIDER, NETWORKS, NOTE_OVERRIDES, PRICE_NOTE_OVERRIDES, PROMO_MONTHS_OVERRIDES, PROVIDERS, PROVIDER_NAME_TO_ID, TAGLINE_OVERRIDES, UPLOAD_MBPS_OVERRIDES,
 } from "./catalog-config.mjs";
@@ -200,6 +201,79 @@ function deriveRegion(raw, plan) {
   return "Nationwide";
 }
 
+
+function derivePostFupSpeed(plan, tnc) {
+  const txt = `${plan.dataSummary} ${plan.notes ?? ""} ${plan.fupSummary ?? ""}`;
+  if (plan.category === "fibre") return "No monthly data cap";
+  if (plan.networkId === "satellite") return "Peak deprioritised (no hard cap)";
+  if (plan.providerId === "yes" && (plan.dataUnlimited || /uncapped|no fup/i.test(txt))) return "No FUP throttle on 5G";
+  if (plan.providerId === "celcomdigi" && plan.category === "postpaid" && plan.price >= 120 && plan.dataUnlimited) return "10Mbps after FUP";
+  if (/64\s?kbps/i.test(txt) || plan.providerId === "redone") return "64kbps after quota";
+  if (/512\s?kbps/i.test(txt)) return "512kbps after quota";
+  if (/128\s?kbps|384\s?kbps/i.test(txt) || plan.providerId === "cmlink") return "128–384kbps after cap";
+  if (plan.providerId === "spark") return "Quota-based (RM1/1GB booster)";
+  if (plan.providerId === "tunetalk" && /epik/i.test(plan.name)) return "512kbps after quota";
+  if (tnc?.postFupThrottle) return tnc.postFupThrottle.split("·")[0].trim();
+  return "512kbps after FUP";
+}
+
+function deriveEtfNote(plan, tnc) {
+  if (plan.id === "redone-home-5g-wifi-88") {
+    return "24-month contract · RM450 early termination penalty (no plan downgrade during contract).";
+  }
+  if (plan.contractMonths === 0) {
+    if (plan.billingCycle === "annual") return "No exit penalty · annual upfront fee is non-refundable once activated.";
+    if (plan.networkId === "satellite") return "No contract (RM0 ETF) · 30-day hardware return window for full refund.";
+    return "No contract · RM0 early termination fee (cancel or MNP port-out anytime).";
+  }
+  if (plan.category === "fibre") {
+    if (plan.providerId === "unifi") return `${plan.contractMonths}-month MSP · ETF = remaining months × standard non-promo RRP (waived if relocating to unserved area with proof).`;
+    if (plan.providerId === "time") return `${plan.contractMonths}-month contract · ETF = remaining months' fee or RM500 (whichever is higher); 30-day notice.`;
+    if (plan.providerId === "astro") return `${plan.contractMonths}-month contract · prorated remaining months ETF (~RM106/mo standalone); RM212 if cancelling install <48h.`;
+    if (plan.providerId === "allo") return `${plan.contractMonths}-month contract · RM500 minimum or remaining contract balance ETF.`;
+    if (plan.providerId === "viewqwest") return `${plan.contractMonths}-month contract · full remaining service term fees (24h sign-up grace; 7–14 working days notice + ONT return).`;
+    return `${plan.contractMonths}-month contract · ETF = remaining contract value / subsidised router balance.`;
+  }
+  return `${plan.contractMonths}-month contract · ${tnc?.etfPolicy ?? "early termination charges apply for remaining contract months."}`;
+}
+
+function deriveUpfrontFees(plan, tnc) {
+  if (plan.id === "redone-home-5g-wifi-88") return "RM50 registration + RM200 advance (rebated RM20×10m); Malaysians 18+ only.";
+  if (plan.billingCycle === "annual" && plan.annualPrice) return `RM${plan.annualPrice} paid upfront for 365 days (RM0 deposit).`;
+  if (plan.networkId === "satellite") return "Starlink hardware kit purchase upfront (RM1,600–RM2,300) + first month service.";
+  if (plan.category === "prepaid") return "RM0 deposit · pay monthly pass / SIM starter upfront.";
+  if (plan.category === "fibre") return tnc?.depositPolicy ?? "RM0 Malaysian deposit · RM500 refundable deposit for non-Malaysians.";
+  return tnc?.depositPolicy ?? "RM0 Malaysian deposit · advance payment or foreigner deposit may apply.";
+}
+
+function deriveTncHighlights(plan, tnc, postFupSpeed, etfNote) {
+  const items = [];
+  items.push(`Post-FUP / throttle rule: ${postFupSpeed}.`);
+  if (plan.category === "fibre") {
+    items.push("Unlimited monthly residential FTTH data — commercial resale or ISP sub-leasing prohibited under FUP.");
+  } else if (plan.category === "home5g" && plan.networkId === "satellite") {
+    items.push("Month-to-month satellite service with 30-day hardware return guarantee and 1–2 year limited warranty.");
+  } else if (plan.category === "home5g") {
+    if (plan.providerId === "umobile") items.push("Bundled U Home 5G routers are SIM-locked; SIM-only works in unlocked 5G routers. Booster: RM30 for +1,000GB.");
+    else if (plan.providerId === "celcomdigi") items.push("1,000GB monthly FUP followed by 512kbps; P2P/torrent traffic management applies.");
+    else if (plan.providerId === "redone") items.push("1,000GB monthly 5G/4G quota with TOZED S200A router; drops to 64kbps after quota.");
+    else if (plan.providerId === "yes") items.push("Uncapped 5G data with no FUP speed throttle on 5G; SIM-only works in unlocked 5G routers.");
+    else items.push(tnc?.routerRuleSummary ?? "Dedicated home wireless router SIM policy applies.");
+  } else {
+    if (plan.providerId === "redone") items.push("Voice FUP capped at 100 hours (6,000 mins)/month; RM10 reconnection fee; 2 working days' written termination notice.");
+    else if (plan.providerId === "spark") items.push("100% eSIM-only (no physical SIM), pause/cancel anytime in-app; up to 5 eSIM lines per account; no ownership transfer.");
+    else if (plan.providerId === "onexox") items.push("Explicit fixed-line / CPE router modem ban on standard mobile SIMs; Season Pass data carries forward.");
+    else if (plan.providerId === "tonewow") items.push("Voice call FUP capped at 3,000 mins/month; OG plans split data 50/50 between high-speed and 20Mbps.");
+    else if (plan.providerId === "tunetalk") items.push("Includes PA insurance on active Epik+ renewal; Epik+ 28 & 35 include free auto-connect Umrah & Hajj e-roaming.");
+    else if (plan.providerId === "vibe" || plan.providerId === "eastel") items.push("Mandatory biometric MyKad/passport eKYC; MCMC cap max 5 prepaid SIMs (Malaysians) / max 2 SIMs (foreigners).");
+    else if (plan.providerId === "unifi") items.push("P2P/torrent traffic may be throttled to 64kbps on mobile unlimited passes; 512kbps after FUP.");
+    else items.push(tnc?.routerRuleSummary ?? "Personal smartphone & mobile hotspot use; fixed home router bypass prohibited under FUP.");
+  }
+  items.push(etfNote);
+  if (tnc?.noticePeriod) items.push(`Cancellation & notice: ${tnc.noticePeriod}`);
+  return items;
+}
+
 function deriveFupSummary(plan) {
   const txt = `${plan.dataSummary} ${plan.notes ?? ""}`;
   if (/no fup/i.test(txt) || (plan.providerId === "yes" && plan.dataUnlimited) || (plan.providerId === "tunetalk" && /epik/i.test(plan.name))) {
@@ -378,6 +452,12 @@ function normalizePlan(raw, sourceKind) {
   plan.routerIncluded = raw.routerIncluded ?? (category === "fibre" || category === "home5g" ? plan.hotspotShort : undefined);
   plan.installationFee = raw.installationFee === 0 ? "Free standard installation" : (typeof raw.installationFee === "number" ? `RM${raw.installationFee} installation` : (raw.installationFee ?? (category === "fibre" ? (providerId === "unifi" ? "Confirm on order" : "Free standard installation") : undefined)));
   plan.fupSummary = deriveFupSummary(plan);
+  const tnc = PROVIDER_TNC[providerId];
+  plan.postFupSpeed = derivePostFupSpeed(plan, tnc);
+  plan.tncUrl = tnc?.tncUrl ?? provider.officialUrl;
+  plan.etfNote = deriveEtfNote(plan, tnc);
+  plan.upfrontFees = deriveUpfrontFees(plan, tnc);
+  plan.tncHighlights = deriveTncHighlights(plan, tnc, plan.postFupSpeed, plan.etfNote);
   plan.sourceUrl = raw.sourceUrl || raw.officialUrl || provider.officialUrl;
   plan.confidence = raw.confidence === "needs-review" ? "needs-review" : "verified-official";
   plan.notes = NOTE_OVERRIDES[id] ?? (plan.confidence === "needs-review" ? "Unconfirmed FAQ-only tier; verify availability with provider." : undefined);
@@ -420,10 +500,16 @@ const networks = NETWORKS.map((network) => ({
   brands: PROVIDERS.filter((provider) => provider.status === "active" && provider.networkIds.includes(network.id)).map((provider) => provider.id),
 }));
 
+const enrichedProviders = PROVIDERS.map((p) => ({
+  ...p,
+  logoFile: PROVIDER_LOGO_FILES[p.id],
+  ...(PROVIDER_TNC[p.id] ?? {}),
+}));
+
 const catalog = {
   meta: META,
   networks,
-  providers: PROVIDERS,
+  providers: enrichedProviders,
   closedProviders: CLOSED_PROVIDERS,
   plans,
 };

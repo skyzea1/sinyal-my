@@ -43,6 +43,15 @@ export interface Provider {
   highlights: string[];
   coverageNote: string;
   sources: ProviderSource[];
+  logoFile?: string;
+  tncUrl?: string;
+  postFupThrottle?: string;
+  fupPolicySummary?: string;
+  routerRuleSummary?: string;
+  etfPolicy?: string;
+  depositPolicy?: string;
+  noticePeriod?: string;
+  simRegistrationCap?: string;
 }
 
 export interface ClosedProvider {
@@ -92,6 +101,11 @@ export interface Plan {
   routerIncluded?: string;
   installationFee?: string;
   fupSummary?: string;
+  postFupSpeed?: string;
+  tncUrl?: string;
+  etfNote?: string;
+  upfrontFees?: string;
+  tncHighlights?: string[];
   downloadMbps?: number | null;
   uploadMbps?: number | null;
   tagline: string;

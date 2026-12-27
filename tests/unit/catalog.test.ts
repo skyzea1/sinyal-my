@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { editorPicks } from "@/data/picks";
 import {
@@ -36,6 +38,24 @@ describe("catalog integrity", () => {
         expect(plan.dataSummary.toLowerCase(), plan.id).toMatch(/unlimited|uncapped/);
       }
     }
+  });
+
+  it("ships real self-hosted official logos and T&C/FUP fine print for all providers and plans", () => {
+    for (const provider of catalog.providers) {
+      expect(provider.logoFile, provider.id).toBeTruthy();
+      const logoPath = path.resolve("public/logos", provider.logoFile!);
+      expect(fs.existsSync(logoPath), `Missing logo file ${logoPath}`).toBe(true);
+      expect(fs.statSync(logoPath).size, provider.id).toBeGreaterThan(200);
+      expect(provider.tncUrl, provider.id).toMatch(/^https:\/\//);
+      expect(provider.postFupThrottle, provider.id).toBeTruthy();
+      expect(provider.etfPolicy, provider.id).toBeTruthy();
+    }
+    for (const plan of catalog.plans) {
+      expect(plan.postFupSpeed, plan.id).toBeTruthy();
+      expect(plan.etfNote, plan.id).toBeTruthy();
+      expect((plan.tncHighlights ?? []).length, plan.id).toBeGreaterThanOrEqual(2);
+    }
+    expect(getPlanById("redone-home-5g-wifi-88")).toBeDefined();
   });
 
   it("has no duplicate provider or plan names", () => {
