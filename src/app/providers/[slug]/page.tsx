@@ -83,6 +83,45 @@ export default async function ProviderDetailPage({ params }: { params: Promise<{
           </div>
         </div>
 
+        {provider.fupPolicySummary && (
+          <section className="detail-section" style={{ marginBottom: 36 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
+              <h2 className="section-title" style={{ margin: 0, fontSize: 20 }}>T&amp;C, Fair Usage Policy (FUP) &amp; Contract Rules</h2>
+              {provider.tncUrl && (
+                <a href={provider.tncUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+                  Official T&amp;C / FUP <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              )}
+            </div>
+            <div className="tnc-fineprint-grid">
+              <div className="tnc-fineprint-card">
+                <small>Post-FUP Throttle Speed</small>
+                <strong>{provider.postFupThrottle ?? "Check official FUP"}</strong>
+              </div>
+              <div className="tnc-fineprint-card">
+                <small>Early Termination Policy (ETF)</small>
+                <strong>{provider.etfPolicy ?? "Check contract terms"}</strong>
+              </div>
+              <div className="tnc-fineprint-card">
+                <small>Deposits &amp; Upfront Fees</small>
+                <strong>{provider.depositPolicy ?? "Check sign-up terms"}</strong>
+              </div>
+              <div className="tnc-fineprint-card">
+                <small>Router / SIM-Lock Policy</small>
+                <strong>{provider.routerRuleSummary ?? "Standard personal use"}</strong>
+              </div>
+              <div className="tnc-fineprint-card">
+                <small>Fair Usage Policy (FUP) Summary</small>
+                <strong>{provider.fupPolicySummary}</strong>
+              </div>
+              <div className="tnc-fineprint-card">
+                <small>Notice Period &amp; SIM Cap</small>
+                <strong>{[provider.noticePeriod, provider.simRegistrationCap].filter(Boolean).join(" · ")}</strong>
+              </div>
+            </div>
+          </section>
+        )}
+
         {plans.length === 0 ? (
           <div className="spotlight-banner">
             <div className="spotlight-copy">

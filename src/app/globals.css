@@ -915,3 +915,129 @@ button { cursor: pointer; }
   .plan-grid, .picks-grid, .deal-strip { grid-template-columns: 1fr; }
   .hero-section { padding: 30px 0 22px; }
 }
+
+/* â”€â”€ Official Self-Hosted Telco Logos â”€â”€ */
+.provider-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  vertical-align: middle;
+}
+.provider-logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  line-height: 0;
+  flex-shrink: 0;
+}
+.provider-logo-badge.is-brand-pill {
+  background: rgba(255, 255, 255, 0.96);
+  padding: 2px 6px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+.provider-logo-badge.is-plate-dark {
+  background: rgba(255, 255, 255, 0.96);
+  padding: 3px 7px;
+}
+[data-theme="light"] .provider-logo-badge.is-plate-dark {
+  background: transparent;
+  padding: 0;
+}
+.provider-logo-badge.is-plate-light {
+  background: transparent;
+  padding: 0;
+}
+[data-theme="light"] .provider-logo-badge.is-plate-light {
+  background: #14171c;
+  padding: 3px 7px;
+}
+.provider-logo-img {
+  display: block;
+  width: auto;
+  object-fit: contain;
+}
+.provider-logo-img.is-white-mono {
+  filter: brightness(0) invert(1);
+}
+.provider-logo-img.is-invert-dark {
+  filter: brightness(0) invert(1);
+}
+[data-theme="light"] .provider-logo-img.is-invert-dark {
+  filter: none;
+}
+.provider-logo-img.is-darken-light {
+  filter: none;
+}
+[data-theme="light"] .provider-logo-img.is-darken-light {
+  filter: brightness(0);
+}
+.provider-logo-label {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  white-space: nowrap;
+}
+.provider-logo-wrap.is-lg .provider-logo-label {
+  font-size: 18px;
+}
+.provider-logo-wrap.is-mono .provider-logo-label {
+  color: #ffffff;
+}
+.provider-logo-fallback {
+  font-weight: 800;
+  font-size: 14px;
+}
+
+/* â”€â”€ T&C & Fair Usage Policy (FUP) Fine Print Grid â”€â”€ */
+.tnc-fineprint-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+@media (max-width: 720px) {
+  .tnc-fineprint-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.tnc-fineprint-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 4px;
+}
+.tnc-fineprint-card small {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.tnc-fineprint-card strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.45;
+}
+.tnc-checklist {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  display: grid;
+  gap: 10px;
+}
+.tnc-checklist ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  color: var(--text-soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+}

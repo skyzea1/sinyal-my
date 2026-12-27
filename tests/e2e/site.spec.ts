@@ -23,7 +23,7 @@ test.describe("Sinyal v2 BestPhonePlans redesign E2E", () => {
     await expect(page.locator(".browse-tile")).toHaveCount(6);
     await expect(page.locator(".pick-card")).toHaveCount(4);
     await expect(page.locator(".guide-card")).toHaveCount(3);
-    await expect(page.locator(".provider-svg").first()).toBeVisible();
+    await expect(page.locator(".provider-logo-img").first()).toBeVisible();
 
     // Switch showcase tabs including Annual / 365-Day
     await page.getByRole("tab", { name: "Fibre" }).click();
@@ -123,4 +123,23 @@ test.describe("Sinyal v2 BestPhonePlans redesign E2E", () => {
     await page.goto("/plans/?category=prepaid");
     await expectNoOverflow(page);
   });
+});
+
+test("official telco logos load cleanly and plan detail renders T&C / FUP fine print", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForSelector(".provider-logo-img");
+  const logoStats = await page.evaluate(() => {
+    const imgs = Array.from(document.querySelectorAll<HTMLImageElement>("img.provider-logo-img"));
+    return {
+      total: imgs.length,
+      broken: imgs.filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.src),
+    };
+  });
+  expect(logoStats.total).toBeGreaterThanOrEqual(8);
+  expect(logoStats.broken).toEqual([]);
+
+  await page.goto("/plans/redone-home-5g-wifi-88/");
+  await expect(page.locator("#fine-print")).toBeVisible();
+  await expect(page.locator("#fine-print")).toContainText("64kbps");
+  await expect(page.locator("#fine-print")).toContainText("RM450");
 });
